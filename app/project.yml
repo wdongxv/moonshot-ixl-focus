@@ -1,0 +1,82 @@
+name: 探月 IXL 专注模式
+options:
+  bundleIdPrefix: cn.moonshotacademy
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.0"
+    macOS: "12.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: SQBU8EUR5G
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+
+schemes:
+  探月 IXL 专注模式 (iOS):
+    build:
+      targets:
+        探月 IXL 专注模式 (iOS): all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  探月 IXL 专注模式 (macOS):
+    build:
+      targets:
+        探月 IXL 专注模式 (macOS): all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  探月 IXL 专注模式 (iOS):
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../extension/content
+        type: folder
+      - path: ../extension/injected
+        type: folder
+      - path: ../extension/icons
+        type: folder
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: cn.moonshotacademy.ixlinject
+        PRODUCT_NAME: 探月 IXL 专注模式
+        INFOPLIST_KEY_CFBundleDisplayName: 探月 IXL 专注模式
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  探月 IXL 专注模式 (macOS):
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: ../extension/content
+        type: folder
+      - path: ../extension/injected
+        type: folder
+      - path: ../extension/icons
+        type: folder
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: cn.moonshotacademy.ixlinject
+        PRODUCT_NAME: 探月 IXL 专注模式
+        INFOPLIST_KEY_CFBundleDisplayName: 探月 IXL 专注模式
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_HARDENED_RUNTIME: true
+        COMBINE_HIDPI_IMAGES: true

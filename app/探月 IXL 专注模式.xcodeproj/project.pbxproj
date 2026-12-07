@@ -1,0 +1,454 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A3DAD48F3255BAF7F0D1D1D /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 8DEAE5B7E84895A2A8599A0E /* icons */; };
+		757ECCE42C42908C1372DE8F /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
+		80110E5B78FE57983695E5E2 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
+		92B87579A1201B45130603E6 /* injected in Resources */ = {isa = PBXBuildFile; fileRef = B49CA570524138D399D0BB8A /* injected */; };
+		C4ED969EC7F308BA18444512 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 8DEAE5B7E84895A2A8599A0E /* icons */; };
+		C7D0A6957B13AEBB95627665 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 0A4DF947955712658547D06D /* content */; };
+		D15CFF856F7DCCB4CC7DD3F5 /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
+		F05E909C87F749F2E03D6670 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
+		F7C8DA68921CD17E62043B13 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 0A4DF947955712658547D06D /* content */; };
+		FBDC9509E7F8A57E96138C1A /* injected in Resources */ = {isa = PBXBuildFile; fileRef = B49CA570524138D399D0BB8A /* injected */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0A4DF947955712658547D06D /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../extension/content; sourceTree = SOURCE_ROOT; };
+		297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IXLWebView.swift; sourceTree = "<group>"; };
+		517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonshotIXLApp.swift; sourceTree = "<group>"; };
+		6EB7E4A4D6E6864406D95262 /* 探月 IXL 专注模式 (macOS).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "探月 IXL 专注模式 (macOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DEAE5B7E84895A2A8599A0E /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../extension/icons; sourceTree = SOURCE_ROOT; };
+		B49CA570524138D399D0BB8A /* injected */ = {isa = PBXFileReference; lastKnownFileType = folder; name = injected; path = ../extension/injected; sourceTree = SOURCE_ROOT; };
+		D70078353DF86BF7CD0845DF /* 探月 IXL 专注模式 (iOS).app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "探月 IXL 专注模式 (iOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		215A04E930F525D54C0BC492 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */,
+				517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		696479410CD2C6601713C6D6 /* ixl-inject */ = {
+			isa = PBXGroup;
+			children = (
+				7A8301F994288D4B191AA084 /* extension */,
+			);
+			name = "ixl-inject";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		7A8301F994288D4B191AA084 /* extension */ = {
+			isa = PBXGroup;
+			children = (
+				0A4DF947955712658547D06D /* content */,
+				8DEAE5B7E84895A2A8599A0E /* icons */,
+				B49CA570524138D399D0BB8A /* injected */,
+			);
+			path = extension;
+			sourceTree = "<group>";
+		};
+		E677E259083B0B5F5A2065FE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D70078353DF86BF7CD0845DF /* 探月 IXL 专注模式 (iOS).app */,
+				6EB7E4A4D6E6864406D95262 /* 探月 IXL 专注模式 (macOS).app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F0249371848B53D9E1583AE5 = {
+			isa = PBXGroup;
+			children = (
+				696479410CD2C6601713C6D6 /* ixl-inject */,
+				215A04E930F525D54C0BC492 /* Sources */,
+				E677E259083B0B5F5A2065FE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C935CDB8EE5A77B8DD31F3DC /* 探月 IXL 专注模式 (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DA1FC67B092BABC69CC7B945 /* Build configuration list for PBXNativeTarget "探月 IXL 专注模式 (iOS)" */;
+			buildPhases = (
+				9660771BC45A7B8626E1EA8B /* Sources */,
+				84F7952C06FE94F5C352EEDC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "探月 IXL 专注模式 (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "探月 IXL 专注模式 (iOS)";
+			productReference = D70078353DF86BF7CD0845DF /* 探月 IXL 专注模式 (iOS).app */;
+			productType = "com.apple.product-type.application";
+		};
+		E69F72266E1B9E7B1C21826B /* 探月 IXL 专注模式 (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 63F72AC1A1E31ECA0E76A545 /* Build configuration list for PBXNativeTarget "探月 IXL 专注模式 (macOS)" */;
+			buildPhases = (
+				2B1E6830D74B6DFF22BA633B /* Sources */,
+				C8BF385C6F6D1926E9241551 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "探月 IXL 专注模式 (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "探月 IXL 专注模式 (macOS)";
+			productReference = 6EB7E4A4D6E6864406D95262 /* 探月 IXL 专注模式 (macOS).app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F35C75F867154B99D8BF61A6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C935CDB8EE5A77B8DD31F3DC = {
+						DevelopmentTeam = SQBU8EUR5G;
+						ProvisioningStyle = Automatic;
+					};
+					E69F72266E1B9E7B1C21826B = {
+						DevelopmentTeam = SQBU8EUR5G;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 81A4853EA860EF6A423A55AA /* Build configuration list for PBXProject "探月 IXL 专注模式" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F0249371848B53D9E1583AE5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E677E259083B0B5F5A2065FE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C935CDB8EE5A77B8DD31F3DC /* 探月 IXL 专注模式 (iOS) */,
+				E69F72266E1B9E7B1C21826B /* 探月 IXL 专注模式 (macOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		84F7952C06FE94F5C352EEDC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7D0A6957B13AEBB95627665 /* content in Resources */,
+				C4ED969EC7F308BA18444512 /* icons in Resources */,
+				FBDC9509E7F8A57E96138C1A /* injected in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8BF385C6F6D1926E9241551 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F7C8DA68921CD17E62043B13 /* content in Resources */,
+				0A3DAD48F3255BAF7F0D1D1D /* icons in Resources */,
+				92B87579A1201B45130603E6 /* injected in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2B1E6830D74B6DFF22BA633B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D15CFF856F7DCCB4CC7DD3F5 /* IXLWebView.swift in Sources */,
+				80110E5B78FE57983695E5E2 /* MoonshotIXLApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9660771BC45A7B8626E1EA8B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				757ECCE42C42908C1372DE8F /* IXLWebView.swift in Sources */,
+				F05E909C87F749F2E03D6670 /* MoonshotIXLApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		07BA5121E2748F1DE6A19124 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.moonshotacademy.ixlinject;
+				PRODUCT_NAME = "探月 IXL 专注模式";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		18F85A8A02CE76B5C5AC1F42 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.moonshotacademy.ixlinject;
+				PRODUCT_NAME = "探月 IXL 专注模式";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		261456F8C801971DFADBBBEE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = SQBU8EUR5G;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		43FBB04175B7D012F9C05CBB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.moonshotacademy.ixlinject;
+				PRODUCT_NAME = "探月 IXL 专注模式";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		9138D5944F0469191037E413 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = SQBU8EUR5G;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F8FF2DFCA16C228EEAC91071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.moonshotacademy.ixlinject;
+				PRODUCT_NAME = "探月 IXL 专注模式";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		63F72AC1A1E31ECA0E76A545 /* Build configuration list for PBXNativeTarget "探月 IXL 专注模式 (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				43FBB04175B7D012F9C05CBB /* Debug */,
+				07BA5121E2748F1DE6A19124 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		81A4853EA860EF6A423A55AA /* Build configuration list for PBXProject "探月 IXL 专注模式" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				261456F8C801971DFADBBBEE /* Debug */,
+				9138D5944F0469191037E413 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DA1FC67B092BABC69CC7B945 /* Build configuration list for PBXNativeTarget "探月 IXL 专注模式 (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				18F85A8A02CE76B5C5AC1F42 /* Debug */,
+				F8FF2DFCA16C228EEAC91071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F35C75F867154B99D8BF61A6 /* Project object */;
+}

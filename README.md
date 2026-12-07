@@ -1,37 +1,52 @@
-# 探月 IXL 专注模式（Safari Web Extension，macOS + iOS）
+# 探月 IXL 专注模式（WKWebView 原生 App，macOS + iOS）
 
-面向探月学校全体同学的 IXL 专注模式 + 糖果屋皮肤，打包成 macOS / iOS 双平台 Safari 扩展 App。
-纯前端实现，不收集任何数据，不拦截/修改业务请求，服务端 SmartScore 照常计分。
+面向探月学校全体同学的 IXL 专注模式 + 糖果屋皮肤。
+App 启动即用 WKWebView 打开 IXL 首页，并在页面加载前注入专注模式 JS/CSS。
+纯前端注入，不收集任何数据，不拦截/修改业务请求，服务端 SmartScore 照常计分。
+
+> 历史：本项目最初是 Safari Web Extension（converter 双平台 App），因 Xcode Cloud 签名链
+> 冗长而改为原生 WKWebView 容器。Safari 扩展相关文件（manifest、bootstrap、.appex 工程）
+已移除，注入脚本本身零改动复用。
 
 ## 目录结构
 
 ```
 ixl-inject/
-├── extension/                  Web Extension 源码（改注入逻辑主要动这里）
-│   ├── manifest.json           Manifest V3，匹配 *://*.ixl.com/*
+├── extension/                  注入资源（普通 Web 资源，不再是 Safari 扩展）
 │   ├── content/
-│   │   ├── bootstrap.js        ISOLATED/document_start：用 <script> 注入主世界脚本
-│   │   ├── content.js          ISOLATED：专注模式（跳登录/精简 Dashboard/隐藏分数/答对计数 pill）
+│   │   ├── content.js          隔离世界：专注模式（跳登录/精简 Dashboard/隐藏分数/答对计数 pill）
 │   │   ├── content.css         糖果屋皮肤
 │   │   └── extension.css       隐藏 SmartScore + pill 样式
 │   ├── injected/
-│   │   └── inject_main.js      MAIN 世界：只读包装 fetch/XHR，广播答题正确性
+│   │   └── inject_main.js      主世界：只读包装 fetch/XHR，广播答题正确性
 │   └── icons/                  icon16 / icon48 / icon128
-├── tools/make_icons.py         备用图标生成脚本（纯标准库；当前图标沿用源扩展）
-├── scripts/patch-apple-compliance.sh   converter --force 后补 App Store 合规键（幂等）
-└── app/探月 IXL 专注模式/     converter 生成的 Xcode 工程（--copy-resources，勿手改）
+├── app/
+│   ├── project.yml             xcodegen 工程定义（改 target/配置动这里）
+│   ├── Sources/                Swift 源码，iOS / macOS 两个 target 共享
+│   │   ├── MoonshotIXLApp.swift
+│   │   └── IXLWebView.swift    WKWebView 配置与注入逻辑
+│   └── 探月 IXL 专注模式.xcodeproj   xcodegen 生成，已提交（Xcode Cloud 直接构建）
+└── tools/make_icons.py         备用图标生成脚本（纯标准库）
 ```
 
-## 双层注入与 Safari 兼容要点
+## 注入架构
 
-- `inject_main.js` 必须运行在页面**主世界（MAIN world）**才能包装页面自身的 `fetch`/`XHR`。
-- Safari 的 `safari-web-extension-converter` **不支持 manifest 的 `"world": "MAIN"` 键**（会告警并把脚本丢进 ISOLATED，导致钩子失效）。
-- 因此采用标准兼容方案：`content/bootstrap.js` 在 `document_start` 用
-  `chrome.runtime.getURL('injected/inject_main.js')` 建 `<script>` 标签注入主世界，
-  并在 `web_accessible_resources` 中放行该文件。
-- `content.js` 保持 ISOLATED 世界不变，两个世界通过 `window.postMessage`（tag `ixl-cute-hook`）通信。
+`IXLWebView.swift` 用 `WKUserContentController` 注册三个 `WKUserScript`，全部
+`documentStart`、仅主 frame：
 
-## 功能（来自 ixl-cute-extension，已实测）
+| 资源 | 世界 | 作用 |
+|---|---|---|
+| `content/content.css` + `content/extension.css` | defaultClient | 编码成 JS 字符串后建 `<style>` 注入，样式对共享 DOM 立即生效 |
+| `injected/inject_main.js` | **.page 主世界** | 直接包装页面自身 `fetch`/`XMLHttpRequest` |
+| `content/content.js` | .defaultClient 隔离世界 | DOM 改造、登录跳转、答对计数 pill |
+
+- 原生 WKWebView 的 `WKUserScript(…, in: .page)` 可以直接进主世界，
+  **不再需要 Safari 扩展时代的 bootstrap `<script>` 绕行**。
+- 两个世界仍通过 `window.postMessage`（tag `ixl-cute-hook`）通信，JS 业务逻辑零改动。
+- 首页固定加载 `https://www.ixl.com/`；未登录时 content.js 自行 `location.replace('/signin')`。
+- `target="_blank"` 链接在当前 WebView 内打开，不会点了没反应。
+
+## 功能
 
 - 未登录自动跳 `/signin`
 - Dashboard 只显示老师布置的任务卡
@@ -40,46 +55,47 @@ ixl-inject/
 - 糖果屋皮肤（导航/按钮/题卡/技能树/滚动条等圆角柔色化）
 - MutationObserver + 1 秒 URL 轮询兼容 IXL 的 SPA 路由
 
-## 修改扩展后重新生成工程
+## 修改资源后重新生成工程
 
-扩展文件是 `--copy-resources` 复制进 Xcode 工程的副本，改完 `extension/` 必须重跑：
-
-```bash
-cd /Users/dxw/Documents/Projects/ixl-inject
-xcrun safari-web-extension-converter extension \
-  --project-location "$PWD/app" \
-  --app-name "探月 IXL 专注模式" \
-  --bundle-identifier cn.moonshotacademy.ixlinject \
-  --swift --copy-resources --no-open --no-prompt --force
-
-# --force 会重写 Info.plist，必须补回 App Store 合规键（幂等）：
-./scripts/patch-apple-compliance.sh
-```
-
-## App Store 合规与 Xcode Cloud → TestFlight
-
-- `ITSAppUsesNonExemptEncryption = false` 已写入两个 **App 级** Info.plist（iOS/macOS）。本应用只用系统 HTTPS/TLS，属于出口合规豁免，配好后 TestFlight 上传不再每次询问「是否使用加密」。扩展（.appex）不需要此键。
-- 该键 converter 不认识，每次 `--force` 重生成后由 `scripts/patch-apple-compliance.sh` 补回。
-- Xcode Cloud workflow 定义保存在 App Store Connect，不在仓库内（仓库内只有签名后的工程），需在 Xcode GUI 创建（Report Navigator → ⌘9 → Create Workflow）：
-  1. 4 个 target 先在 Signing & Capabilities 选同一付费 Team（填补空的 DEVELOPMENT_TEAM）。
-  2. 建两个 workflow，scheme 分别选 `探月 IXL 专注模式 (iOS)` / `(macOS)`，触发条件 push 到 main。
-  3. Action 选 **Archive**，Archive 后勾选 **Deploy to TestFlight**（内部测试组），签名由 Xcode Cloud 自动托管，无需上传证书。
-  4. 本工程无 SPM/CocoaPods 依赖，不需要 ci_pre_xcodebuild.sh；无 dSYM 上报，不需要 ci_post 脚本。
-
-## 编译验证（已通过）
+JS/CSS 以**蓝色文件夹引用**方式打包（保留 `content/`、`injected/` 子目录结构），
+改 `extension/` 里的资源不需要重新生成工程，下次构建自动带上。
+只有改 target、scheme、签名、部署目标等工程配置时才需要：
 
 ```bash
-PROJ="app/探月 IXL 专注模式/探月 IXL 专注模式.xcodeproj"
-xcodebuild -project "$PROJ" -scheme "探月 IXL 专注模式 (macOS)" \
-  -configuration Debug -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project "$PROJ" -scheme "探月 IXL 专注模式 (iOS)" \
-  -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+cd app
+xcodegen generate
 ```
 
-两个 scheme 均 **BUILD SUCCEEDED**，converter 零警告，`.appex` 内 9 个资源齐全。
+## 签名与 App Store 合规
 
-## 本机调试启用
+- Bundle ID 沿用 `cn.moonshotacademy.ixlinject`（App Store Connect 已有记录，直接复用），
+  Team `SQBU8EUR5G`，自动签名，写在 `project.yml` 里。
+- 出口合规 `ITSAppUsesNonExemptEncryption = false` 通过
+  `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption` 构建设置生成，
+  不再需要 converter 时代的补丁脚本。本应用只用系统 HTTPS/TLS，属出口豁免。
+- 两个平台 scheme 已共享（`xcshareddata/xcschemes`），Xcode Cloud 可直接选中。
 
-- macOS：Xcode 运行 App → Safari → 设置 → 开发者 → 允许未签名扩展 → 勾选 探月 IXL 专注模式
-- iOS：真机需配签名团队；设置 → Safari → 扩展 → 启用
-- 上架/真机分发需要 Apple Developer 账号并在 Xcode 配置 Signing Team。
+## Xcode Cloud → TestFlight
+
+1. Xcode → Report Navigator（⌘9）→ Cloud，分别给两个 scheme 建 workflow：
+   `探月 IXL 专注模式 (iOS)`、`探月 IXL 专注模式 (macOS)`。
+2. Start Conditions：Branch Changes → main。
+3. Action 选 **Archive**（Build 不出包），再加 **Deploy to TestFlight**，
+   Internal Testing 选 `App Store Connect Users` 组（免审核）。
+4. 首次若 Archive 出 ad-hoc 签名包，是 Cloud 侧未授权：workflow 的 Signing 区点
+   **Grant Access**，由 Account Holder/Admin 确认后 Cloud 自动生成分发证书。
+5. 工程零第三方依赖，不需要 `ci_pre_xcodebuild.sh` / `ci_post_xcodebuild.sh`。
+
+## 命令行编译验证
+
+```bash
+cd app
+xcodebuild -project "探月 IXL 专注模式.xcodeproj" \
+  -scheme "探月 IXL 专注模式 (iOS)" \
+  -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project "探月 IXL 专注模式.xcodeproj" \
+  -scheme "探月 IXL 专注模式 (macOS)" \
+  -destination 'platform=macOS' build
+```
+
+两个 scheme 均 BUILD SUCCEEDED；模拟器冒烟测试确认 App 启动后稳定存活、无资源缺失日志。
