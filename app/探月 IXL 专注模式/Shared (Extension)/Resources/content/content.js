@@ -1,4 +1,4 @@
-// content.js — IXL 糖果屋儿童专注模式（ISOLATED world, document_start）
+// content.js — IXL 糖果屋学生专注模式（ISOLATED world, document_start）
 // 功能：未登录跳登录 / Dashboard 只留学老师任务 / 隐藏 SmartScore 与扣分 / 只显示答对题数
 // 纯展示层：不修改、不拦截任何业务请求；服务端 SmartScore 仍由 IXL 正常记录。
 

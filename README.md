@@ -1,6 +1,6 @@
 # 探月 IXL 专注模式（Safari Web Extension，macOS + iOS）
 
-给 Susie 用的 IXL 儿童专注模式 + 糖果屋皮肤，打包成 macOS / iOS 双平台 Safari 扩展 App。
+面向探月学校全体同学的 IXL 专注模式 + 糖果屋皮肤，打包成 macOS / iOS 双平台 Safari 扩展 App。
 纯前端实现，不收集任何数据，不拦截/修改业务请求，服务端 SmartScore 照常计分。
 
 ## 目录结构

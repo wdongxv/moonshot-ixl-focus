@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "探月 IXL 专注模式",
   "version": "1.0.0",
-  "description": "可爱皮肤 + 儿童专注模式：未登录自动跳登录、只显示老师布置的题、隐藏 SmartScore 与扣分、只统计答对题数。纯前端，不收集任何数据。",
+  "description": "可爱皮肤 + 学生专注模式：未登录自动跳登录、只显示老师布置的题、隐藏 SmartScore 与扣分、只统计答对题数。纯前端，不收集任何数据。",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
