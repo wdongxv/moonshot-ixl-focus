@@ -37,11 +37,13 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Assets.xcassets
       - path: ../inject
         type: folder
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: cn.moonshotacademy.ixlinject
         PRODUCT_NAME: 探月 IXL 专注模式
         INFOPLIST_KEY_CFBundleDisplayName: 探月 IXL 专注模式
@@ -59,11 +61,13 @@ targets:
     platform: macOS
     sources:
       - path: Sources
+      - path: AppIcon.icns
       - path: ../inject
         type: folder
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_FILE: Mac-Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: cn.moonshotacademy.ixlinject
         PRODUCT_NAME: 探月 IXL 专注模式
         INFOPLIST_KEY_CFBundleDisplayName: 探月 IXL 专注模式

@@ -7,11 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5C326AB59A7C5E5220FA1BFD /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = D251CA1DC319035C4493771C /* AppIcon.icns */; };
 		72B9926FECD22EB0A8FCA1EB /* inject in Resources */ = {isa = PBXBuildFile; fileRef = 7E2BEAF6F1CE2E3EAC817396 /* inject */; };
 		757ECCE42C42908C1372DE8F /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
 		77554C46971B5A431B942AED /* inject in Resources */ = {isa = PBXBuildFile; fileRef = 7E2BEAF6F1CE2E3EAC817396 /* inject */; };
 		80110E5B78FE57983695E5E2 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
 		D15CFF856F7DCCB4CC7DD3F5 /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
+		DA700FCF0574CC69F87CF110 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9ED2FC8BD263F21A651D9B99 /* Assets.xcassets */; };
 		F05E909C87F749F2E03D6670 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -20,6 +22,8 @@
 		517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonshotIXLApp.swift; sourceTree = "<group>"; };
 		6EB7E4A4D6E6864406D95262 /* 探月 IXL 专注模式 (macOS).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "探月 IXL 专注模式 (macOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E2BEAF6F1CE2E3EAC817396 /* inject */ = {isa = PBXFileReference; lastKnownFileType = folder; name = inject; path = ../inject; sourceTree = SOURCE_ROOT; };
+		9ED2FC8BD263F21A651D9B99 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D251CA1DC319035C4493771C /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		D70078353DF86BF7CD0845DF /* 探月 IXL 专注模式 (iOS).app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "探月 IXL 专注模式 (iOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -54,6 +58,8 @@
 		F0249371848B53D9E1583AE5 = {
 			isa = PBXGroup;
 			children = (
+				D251CA1DC319035C4493771C /* AppIcon.icns */,
+				9ED2FC8BD263F21A651D9B99 /* Assets.xcassets */,
 				696479410CD2C6601713C6D6 /* ixl-inject */,
 				215A04E930F525D54C0BC492 /* Sources */,
 				E677E259083B0B5F5A2065FE /* Products */,
@@ -143,6 +149,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA700FCF0574CC69F87CF110 /* Assets.xcassets in Resources */,
 				72B9926FECD22EB0A8FCA1EB /* inject in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -151,6 +158,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C326AB59A7C5E5220FA1BFD /* AppIcon.icns in Resources */,
 				77554C46971B5A431B942AED /* inject in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -186,6 +194,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Mac-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -299,6 +308,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Mac-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "探月 IXL 专注模式";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";

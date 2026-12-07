@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Partial Info.plist for the macOS target only.
+  GENERATE_INFOPLIST_FILE stays enabled: the build merges this fragment with
+  the generated keys. CFBundleIconFile has no INFOPLIST_KEY_* equivalent, so
+  it must be declared explicitly. The .icns lives in Resources/.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+</dict>
+</plist>

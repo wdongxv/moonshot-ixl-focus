@@ -22,8 +22,25 @@ ixl-inject/
 │   ├── Sources/              Swift 源码，iOS / macOS 两个 target 共享
 │   │   ├── MoonshotIXLApp.swift
 │   │   └── IXLWebView.swift  WKWebView 配置与注入逻辑
+│   ├── Assets.xcassets/      iOS 图标（单张 1024，actool 派生全套尺寸）
+│   ├── AppIcon.icns          macOS 图标（10 尺寸，由 iconutil 生成）
+│   ├── Mac-Info.plist        macOS partial plist：仅声明 CFBundleIconFile
 │   └── 探月 IXL 专注模式.xcodeproj   xcodegen 生成，已提交（Xcode Cloud 直接构建）
+└── tools/make_app_icon.py    纯标准库图标生成器（iOS PNG + macOS icns）
 ```
+
+## App 图标
+
+两个平台同一套设计：满版 `#2563eb` 蓝底 + 白色「i」，无透明通道（圆角由系统裁，
+App Store 拒收带 alpha 的图标）。`python3 tools/make_app_icon.py` 一键重新生成：
+
+- **iOS**：`Assets.xcassets/AppIcon.appiconset` 放单张 1024 PNG，`actool` 自动派生
+  全部尺寸（含 iPhone 120×120、iPad 152×152）并写入 `CFBundleIconName`，
+  对应构建设置 `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`。
+- **macOS**：Xcode 27 的 `actool` 已把 mac appiconset 视作 3D Icon Stack，
+  经典槽位/single-size 写法都会报 `unassigned child`。因此 macOS 走经典
+  `.icns` 路线（16–1024 共 10 个尺寸），配合 `Mac-Info.plist` 里的
+  `CFBundleIconFile=AppIcon`；`GENERATE_INFOPLIST_FILE` 保持开启，片段自动合并。
 
 ## 注入架构
 
@@ -94,4 +111,6 @@ xcodebuild -project "探月 IXL 专注模式.xcodeproj" \
   -destination 'platform=macOS' build
 ```
 
-两个 scheme 均 BUILD SUCCEEDED；模拟器冒烟测试确认 App 启动后稳定存活、无资源缺失日志。
+两个 scheme 均 BUILD SUCCEEDED、零图标警告。产物核验：iOS .app 内含
+`CFBundleIconName=AppIcon` 及派生的 120/152 PNG；macOS .app 的 Resources 内含
+`AppIcon.icns`（10 尺寸）且 Info.plist 含 `CFBundleIconFile=AppIcon`。
