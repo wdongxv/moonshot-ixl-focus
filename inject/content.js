@@ -91,6 +91,99 @@
     document.documentElement.setAttribute(ROOT_ATTR, 'dashboard');
   };
 
+  // ------------------------------------------------------------- 2b. Dashboard：补回「老师布置日期」
+  // 背景（2026-12-07 实测）：新版卡片组件不再渲染布置日期，但同源接口
+  //   /dashboard/student/api/suggestions?userId=<uid> 仍返回每条的 suggestedDate（毫秒时间戳）。
+  // 这里只读拉取该接口（页面本身也会调，不新增/不拦截任何业务请求），按 skillId 匹配卡片注入日期。
+  const ASSIGN_ATTR = 'data-ixl-cute-dated';
+  let suggestionsPromise = null;
+  let dateTimer = null;
+
+  const getUserId = () => {
+    const u = window.__STUDENT_DASHBOARD_PAGE_MODEL__?.loggedInUser?.userId;
+    if (u) return u;
+    // 兜底：从页面已发出的资源 URL 里抠 userId
+    const hit = (performance.getEntriesByType('resource') || [])
+      .map((e) => e.name)
+      .find((n) => /\/api\/suggestions\?userId=(\d+)/.test(n));
+    const m = hit && hit.match(/userId=(\d+)/);
+    return m ? Number(m[1]) : null;
+  };
+
+  const fetchSuggestionDates = () => {
+    if (suggestionsPromise) return suggestionsPromise;
+    const uid = getUserId();
+    if (!uid) return Promise.resolve(new Map());
+    suggestionsPromise = fetch(`/dashboard/student/api/suggestions?userId=${uid}`, {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+      .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+      .then((j) => {
+        const map = new Map();
+        (j.suggestions || []).forEach((it) => {
+          const key = String(it.id || it.skillId || '');
+          if (key && it.suggestedDate) map.set(key, it.suggestedDate);
+        });
+        log('拉取老师布置日期', map.size, '条');
+        return map;
+      })
+      .catch((err) => {
+        // 失败允许下次重试，不缓存失败态
+        suggestionsPromise = null;
+        log('布置日期拉取失败', err);
+        return new Map();
+      });
+    return suggestionsPromise;
+  };
+
+  // 本地时区日期；同年只显示月日，跨年带年份
+  const formatAssignDate = (ms) => {
+    const d = new Date(ms);
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString('en-US', sameYear
+      ? { month: 'short', day: 'numeric' }
+      : { year: 'numeric', month: 'short', day: 'numeric' });
+  };
+
+  const enhanceTeacherDates = async () => {
+    if (!DASH_RE.test(location.pathname)) return;
+    const panel = $('#skill-panels-SUGGESTIONS');
+    if (!panel) return;
+    // 只处理还没注入过日期的卡片（幂等，避免 React 重渲染后的重复/循环）
+    const infos = $$('[id^="student-suggested-skills-entry-info"]', panel).filter(
+      (el) => !el.closest(`[${ASSIGN_ATTR}]`)
+    );
+    if (!infos.length) return;
+    const dateMap = await fetchSuggestionDates();
+    if (!dateMap.size) return;
+    infos.forEach((info) => {
+      const m = info.id.match(/(\d+)$/);
+      if (!m) return;
+      const ms = dateMap.get(m[1]);
+      if (!ms) return;
+      const card = info.closest('.student-suggested-skills-entry');
+      if (!card || card.hasAttribute(ASSIGN_ATTR)) return;
+      const host = info.parentElement || card; // .additional-content
+      const label = document.createElement('div');
+      label.className = 'ixl-cute-assign-date';
+      label.innerHTML =
+        '<span class="ixl-cute-cal">📅</span><span class="ixl-cute-assign-text">布置于 ' +
+        formatAssignDate(ms) + '</span>';
+      host.appendChild(label);
+      card.setAttribute(ASSIGN_ATTR, String(ms));
+    });
+  };
+
+  // 节流调度：observer 会高频触发，350ms 合并一次
+  const scheduleDateEnhance = () => {
+    if (dateTimer) return;
+    dateTimer = setTimeout(() => {
+      dateTimer = null;
+      enhanceTeacherDates();
+    }, 350);
+  };
+
   // ------------------------------------------------------------- 3. 做题页：隐藏分数 + 答对计数
   const loadCounter = () => {
     try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
@@ -199,6 +292,7 @@
     enforceAuth();
     if (DASH_RE.test(location.pathname)) {
       focusDashboard();
+      enhanceTeacherDates();
     } else if (PRACTICE_RE.test(location.pathname) || /practice-jsp/.test(document.body?.className || '')) {
       startPracticeMode();
     } else {
@@ -210,7 +304,10 @@
   const boot = () => {
     route();
     const mo = new MutationObserver(() => {
-      if (DASH_RE.test(location.pathname)) focusDashboard();
+      if (DASH_RE.test(location.pathname)) {
+        focusDashboard();
+        scheduleDateEnhance();
+      }
     });
     mo.observe(document.documentElement, { childList: true, subtree: true });
     // URL 变化兜底（IXL 多为整页跳转，成本极低）

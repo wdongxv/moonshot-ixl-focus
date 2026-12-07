@@ -30,6 +30,35 @@
   display: none !important;
 }
 
+/* ---------- Dashboard：补回的「老师布置日期」标签 ---------- */
+.ixl-cute-assign-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 7px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-family: 'Nunito', 'Baloo 2', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #6d5bd0;
+  background: linear-gradient(120deg, #f1ecff 0%, #ffe9f6 100%);
+  border: 1px solid rgba(139, 124, 246, 0.32);
+  box-shadow: 0 2px 6px rgba(139, 124, 246, 0.16);
+  /* backwards 而非 both：元素在 display:none 折叠组里时不会被冻结在 opacity:0，展开即正常可见 */
+  animation: ixl-cute-in 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) backwards;
+}
+.ixl-cute-assign-date .ixl-cute-cal {
+  font-size: 13px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+.ixl-cute-assign-date .ixl-cute-assign-text {
+  white-space: nowrap;
+}
+
 /* ---------- 答对题数 pill（替代 SmartScore 的正向激励） ---------- */
 #ixl-cute-pill {
   position: fixed;
