@@ -7,25 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0A3DAD48F3255BAF7F0D1D1D /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 8DEAE5B7E84895A2A8599A0E /* icons */; };
+		72B9926FECD22EB0A8FCA1EB /* inject in Resources */ = {isa = PBXBuildFile; fileRef = 7E2BEAF6F1CE2E3EAC817396 /* inject */; };
 		757ECCE42C42908C1372DE8F /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
+		77554C46971B5A431B942AED /* inject in Resources */ = {isa = PBXBuildFile; fileRef = 7E2BEAF6F1CE2E3EAC817396 /* inject */; };
 		80110E5B78FE57983695E5E2 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
-		92B87579A1201B45130603E6 /* injected in Resources */ = {isa = PBXBuildFile; fileRef = B49CA570524138D399D0BB8A /* injected */; };
-		C4ED969EC7F308BA18444512 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 8DEAE5B7E84895A2A8599A0E /* icons */; };
-		C7D0A6957B13AEBB95627665 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 0A4DF947955712658547D06D /* content */; };
 		D15CFF856F7DCCB4CC7DD3F5 /* IXLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */; };
 		F05E909C87F749F2E03D6670 /* MoonshotIXLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */; };
-		F7C8DA68921CD17E62043B13 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 0A4DF947955712658547D06D /* content */; };
-		FBDC9509E7F8A57E96138C1A /* injected in Resources */ = {isa = PBXBuildFile; fileRef = B49CA570524138D399D0BB8A /* injected */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0A4DF947955712658547D06D /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../extension/content; sourceTree = SOURCE_ROOT; };
 		297F3CD28C5F931C4B7A38A4 /* IXLWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IXLWebView.swift; sourceTree = "<group>"; };
 		517D50066074EBA248C19E60 /* MoonshotIXLApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonshotIXLApp.swift; sourceTree = "<group>"; };
 		6EB7E4A4D6E6864406D95262 /* 探月 IXL 专注模式 (macOS).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "探月 IXL 专注模式 (macOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		8DEAE5B7E84895A2A8599A0E /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../extension/icons; sourceTree = SOURCE_ROOT; };
-		B49CA570524138D399D0BB8A /* injected */ = {isa = PBXFileReference; lastKnownFileType = folder; name = injected; path = ../extension/injected; sourceTree = SOURCE_ROOT; };
+		7E2BEAF6F1CE2E3EAC817396 /* inject */ = {isa = PBXFileReference; lastKnownFileType = folder; name = inject; path = ../inject; sourceTree = SOURCE_ROOT; };
 		D70078353DF86BF7CD0845DF /* 探月 IXL 专注模式 (iOS).app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "探月 IXL 专注模式 (iOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -42,20 +36,10 @@
 		696479410CD2C6601713C6D6 /* ixl-inject */ = {
 			isa = PBXGroup;
 			children = (
-				7A8301F994288D4B191AA084 /* extension */,
+				7E2BEAF6F1CE2E3EAC817396 /* inject */,
 			);
 			name = "ixl-inject";
 			path = ..;
-			sourceTree = "<group>";
-		};
-		7A8301F994288D4B191AA084 /* extension */ = {
-			isa = PBXGroup;
-			children = (
-				0A4DF947955712658547D06D /* content */,
-				8DEAE5B7E84895A2A8599A0E /* icons */,
-				B49CA570524138D399D0BB8A /* injected */,
-			);
-			path = extension;
 			sourceTree = "<group>";
 		};
 		E677E259083B0B5F5A2065FE /* Products */ = {
@@ -159,9 +143,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C7D0A6957B13AEBB95627665 /* content in Resources */,
-				C4ED969EC7F308BA18444512 /* icons in Resources */,
-				FBDC9509E7F8A57E96138C1A /* injected in Resources */,
+				72B9926FECD22EB0A8FCA1EB /* inject in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,9 +151,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F7C8DA68921CD17E62043B13 /* content in Resources */,
-				0A3DAD48F3255BAF7F0D1D1D /* icons in Resources */,
-				92B87579A1201B45130603E6 /* injected in Resources */,
+				77554C46971B5A431B942AED /* inject in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -37,11 +37,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-      - path: ../extension/content
-        type: folder
-      - path: ../extension/injected
-        type: folder
-      - path: ../extension/icons
+      - path: ../inject
         type: folder
     settings:
       base:
@@ -63,11 +59,7 @@ targets:
     platform: macOS
     sources:
       - path: Sources
-      - path: ../extension/content
-        type: folder
-      - path: ../extension/injected
-        type: folder
-      - path: ../extension/icons
+      - path: ../inject
         type: folder
     settings:
       base:

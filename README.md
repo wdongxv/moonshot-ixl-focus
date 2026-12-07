@@ -12,21 +12,17 @@ App 启动即用 WKWebView 打开 IXL 首页，并在页面加载前注入专注
 
 ```
 ixl-inject/
-├── extension/                  注入资源（普通 Web 资源，不再是 Safari 扩展）
-│   ├── content/
-│   │   ├── content.js          隔离世界：专注模式（跳登录/精简 Dashboard/隐藏分数/答对计数 pill）
-│   │   ├── content.css         糖果屋皮肤
-│   │   └── extension.css       隐藏 SmartScore + pill 样式
-│   ├── injected/
-│   │   └── inject_main.js      主世界：只读包装 fetch/XHR，广播答题正确性
-│   └── icons/                  icon16 / icon48 / icon128
+├── inject/                   注入资源（只放运行时必要的 4 个文件）
+│   ├── content.js            隔离世界：专注模式（跳登录/精简 Dashboard/隐藏分数/答对计数 pill）
+│   ├── content.css           糖果屋皮肤
+│   ├── extension.css         隐藏 SmartScore + pill 样式
+│   └── inject_main.js        主世界：只读包装 fetch/XHR，广播答题正确性
 ├── app/
-│   ├── project.yml             xcodegen 工程定义（改 target/配置动这里）
-│   ├── Sources/                Swift 源码，iOS / macOS 两个 target 共享
+│   ├── project.yml           xcodegen 工程定义（改 target/配置动这里）
+│   ├── Sources/              Swift 源码，iOS / macOS 两个 target 共享
 │   │   ├── MoonshotIXLApp.swift
-│   │   └── IXLWebView.swift    WKWebView 配置与注入逻辑
+│   │   └── IXLWebView.swift  WKWebView 配置与注入逻辑
 │   └── 探月 IXL 专注模式.xcodeproj   xcodegen 生成，已提交（Xcode Cloud 直接构建）
-└── tools/make_icons.py         备用图标生成脚本（纯标准库）
 ```
 
 ## 注入架构
@@ -36,9 +32,9 @@ ixl-inject/
 
 | 资源 | 世界 | 作用 |
 |---|---|---|
-| `content/content.css` + `content/extension.css` | defaultClient | 编码成 JS 字符串后建 `<style>` 注入，样式对共享 DOM 立即生效 |
-| `injected/inject_main.js` | **.page 主世界** | 直接包装页面自身 `fetch`/`XMLHttpRequest` |
-| `content/content.js` | .defaultClient 隔离世界 | DOM 改造、登录跳转、答对计数 pill |
+| `inject/content.css` + `inject/extension.css` | defaultClient | 编码成 JS 字符串后建 `<style>` 注入，样式对共享 DOM 立即生效 |
+| `inject/inject_main.js` | **.page 主世界** | 直接包装页面自身 `fetch`/`XMLHttpRequest` |
+| `inject/content.js` | .defaultClient 隔离世界 | DOM 改造、登录跳转、答对计数 pill |
 
 - 原生 WKWebView 的 `WKUserScript(…, in: .page)` 可以直接进主世界，
   **不再需要 Safari 扩展时代的 bootstrap `<script>` 绕行**。
@@ -57,8 +53,8 @@ ixl-inject/
 
 ## 修改资源后重新生成工程
 
-JS/CSS 以**蓝色文件夹引用**方式打包（保留 `content/`、`injected/` 子目录结构），
-改 `extension/` 里的资源不需要重新生成工程，下次构建自动带上。
+`inject/` 以**蓝色文件夹引用**方式整体打包（bundle 内保持 `inject/` 目录），
+改里面的 JS/CSS 不需要重新生成工程，下次构建自动带上。
 只有改 target、scheme、签名、部署目标等工程配置时才需要：
 
 ```bash

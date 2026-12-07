@@ -29,3 +29,7 @@ Pods/
 *.bak
 *.tmp
 *.log
+
+# Xcode Cloud local pointer cache (workflow definitions live in App Store Connect;
+# this file gets re-emitted with stale target IDs by local Xcode builds)
+*.xcodeproj/xcshareddata/xcodecloud/

@@ -2,10 +2,10 @@
 //  IXLWebView.swift
 //  探月 IXL 专注模式
 //
-//  WKWebView 容器：打开 IXL 首页，并在 document_start 注入
-//  - injected/inject_main.js（.page 主世界：包装页面自身 fetch/XHR）
-//  - content/content.js（.defaultClient 隔离世界：DOM 改造与答对计数）
-//  - content/content.css + content/extension.css（以 <style> 注入）
+//  WKWebView 容器：打开 IXL 首页，并在 document_start 注入 inject/ 下的资源：
+//  - inject/inject_main.js（.page 主世界：包装页面自身 fetch/XHR）
+//  - inject/content.js（.defaultClient 隔离世界：DOM 改造与答对计数）
+//  - inject/content.css + inject/extension.css（以 <style> 注入）
 //
 //  两个世界通过 window.postMessage（tag: ixl-cute-hook）通信，
 //  与原 Safari Web Extension 的运行模型一致，但无需 bootstrap 脚本绕行。
@@ -23,7 +23,7 @@ enum IXLInjector {
         let controller = WKUserContentController()
 
         // 1. CSS（document_start，隔离世界；样式对共享 DOM 立即生效）
-        for cssPath in ["content/content.css", "content/extension.css"] {
+        for cssPath in ["inject/content.css", "inject/extension.css"] {
             if let css = loadBundleText(path: cssPath) {
                 let script = WKUserScript(
                     source: styleInjectionScript(css: css),
@@ -39,7 +39,7 @@ enum IXLInjector {
 
         // 2. 主世界脚本：直接以 .page 世界注入，原生 WKWebView 支持，
         //    不再需要 Safari 扩展里的 bootstrap <script> 方案。
-        if let hook = loadBundleText(path: "injected/inject_main.js") {
+        if let hook = loadBundleText(path: "inject/inject_main.js") {
             controller.addUserScript(
                 WKUserScript(
                     source: hook,
@@ -49,11 +49,11 @@ enum IXLInjector {
                 )
             )
         } else {
-            NSLog("[IXL] 缺失主世界脚本：injected/inject_main.js")
+            NSLog("[IXL] 缺失主世界脚本：inject/inject_main.js")
         }
 
         // 3. 隔离世界业务脚本
-        if let content = loadBundleText(path: "content/content.js") {
+        if let content = loadBundleText(path: "inject/content.js") {
             controller.addUserScript(
                 WKUserScript(
                     source: content,
@@ -63,7 +63,7 @@ enum IXLInjector {
                 )
             )
         } else {
-            NSLog("[IXL] 缺失业务脚本：content/content.js")
+            NSLog("[IXL] 缺失业务脚本：inject/content.js")
         }
 
         configuration.userContentController = controller
@@ -81,7 +81,7 @@ enum IXLInjector {
 
     // MARK: - Bundle 资源读取
 
-    /// 读取蓝色文件夹引用中的文本资源（保留 content/、injected/ 子目录结构）。
+    /// 读取蓝色文件夹引用中的文本资源（inject/ 平铺在 bundle 内）。
     private static func loadBundleText(path: String) -> String? {
         let url = URL(fileURLWithPath: path)
         let directory = url.deletingLastPathComponent().path
