@@ -18,6 +18,7 @@ ixl-inject/
 │   │   └── inject_main.js      MAIN 世界：只读包装 fetch/XHR，广播答题正确性
 │   └── icons/                  icon16 / icon48 / icon128
 ├── tools/make_icons.py         备用图标生成脚本（纯标准库；当前图标沿用源扩展）
+├── scripts/patch-apple-compliance.sh   converter --force 后补 App Store 合规键（幂等）
 └── app/探月 IXL 专注模式/     converter 生成的 Xcode 工程（--copy-resources，勿手改）
 ```
 
@@ -50,7 +51,20 @@ xcrun safari-web-extension-converter extension \
   --app-name "探月 IXL 专注模式" \
   --bundle-identifier cn.moonshotacademy.ixlinject \
   --swift --copy-resources --no-open --no-prompt --force
+
+# --force 会重写 Info.plist，必须补回 App Store 合规键（幂等）：
+./scripts/patch-apple-compliance.sh
 ```
+
+## App Store 合规与 Xcode Cloud → TestFlight
+
+- `ITSAppUsesNonExemptEncryption = false` 已写入两个 **App 级** Info.plist（iOS/macOS）。本应用只用系统 HTTPS/TLS，属于出口合规豁免，配好后 TestFlight 上传不再每次询问「是否使用加密」。扩展（.appex）不需要此键。
+- 该键 converter 不认识，每次 `--force` 重生成后由 `scripts/patch-apple-compliance.sh` 补回。
+- Xcode Cloud workflow 定义保存在 App Store Connect，不在仓库内（仓库内只有签名后的工程），需在 Xcode GUI 创建（Report Navigator → ⌘9 → Create Workflow）：
+  1. 4 个 target 先在 Signing & Capabilities 选同一付费 Team（填补空的 DEVELOPMENT_TEAM）。
+  2. 建两个 workflow，scheme 分别选 `探月 IXL 专注模式 (iOS)` / `(macOS)`，触发条件 push 到 main。
+  3. Action 选 **Archive**，Archive 后勾选 **Deploy to TestFlight**（内部测试组），签名由 Xcode Cloud 自动托管，无需上传证书。
+  4. 本工程无 SPM/CocoaPods 依赖，不需要 ci_pre_xcodebuild.sh；无 dSYM 上报，不需要 ci_post 脚本。
 
 ## 编译验证（已通过）
 
