@@ -1,4 +1,4 @@
-# IXL 糖果屋 · Cute IXL（Safari Web Extension，macOS + iOS）
+# 探月 IXL 专注模式（Safari Web Extension，macOS + iOS）
 
 给 Susie 用的 IXL 儿童专注模式 + 糖果屋皮肤，打包成 macOS / iOS 双平台 Safari 扩展 App。
 纯前端实现，不收集任何数据，不拦截/修改业务请求，服务端 SmartScore 照常计分。
@@ -18,7 +18,7 @@ ixl-inject/
 │   │   └── inject_main.js      MAIN 世界：只读包装 fetch/XHR，广播答题正确性
 │   └── icons/                  icon16 / icon48 / icon128
 ├── tools/make_icons.py         备用图标生成脚本（纯标准库；当前图标沿用源扩展）
-└── app/IXL糖果屋/              converter 生成的 Xcode 工程（--copy-resources，勿手改）
+└── app/探月 IXL 专注模式/     converter 生成的 Xcode 工程（--copy-resources，勿手改）
 ```
 
 ## 双层注入与 Safari 兼容要点
@@ -47,7 +47,7 @@ ixl-inject/
 cd /Users/dxw/Documents/Projects/ixl-inject
 xcrun safari-web-extension-converter extension \
   --project-location "$PWD/app" \
-  --app-name "IXL糖果屋" \
+  --app-name "探月 IXL 专注模式" \
   --bundle-identifier cn.moonshotacademy.ixlinject \
   --swift --copy-resources --no-open --no-prompt --force
 ```
@@ -55,10 +55,10 @@ xcrun safari-web-extension-converter extension \
 ## 编译验证（已通过）
 
 ```bash
-PROJ="app/IXL糖果屋/IXL糖果屋.xcodeproj"
-xcodebuild -project "$PROJ" -scheme "IXL糖果屋 (macOS)" \
+PROJ="app/探月 IXL 专注模式/探月 IXL 专注模式.xcodeproj"
+xcodebuild -project "$PROJ" -scheme "探月 IXL 专注模式 (macOS)" \
   -configuration Debug -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project "$PROJ" -scheme "IXL糖果屋 (iOS)" \
+xcodebuild -project "$PROJ" -scheme "探月 IXL 专注模式 (iOS)" \
   -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -66,6 +66,6 @@ xcodebuild -project "$PROJ" -scheme "IXL糖果屋 (iOS)" \
 
 ## 本机调试启用
 
-- macOS：Xcode 运行 App → Safari → 设置 → 开发者 → 允许未签名扩展 → 勾选 IXL糖果屋
+- macOS：Xcode 运行 App → Safari → 设置 → 开发者 → 允许未签名扩展 → 勾选 探月 IXL 专注模式
 - iOS：真机需配签名团队；设置 → Safari → 扩展 → 启用
 - 上架/真机分发需要 Apple Developer 账号并在 Xcode 配置 Signing Team。
