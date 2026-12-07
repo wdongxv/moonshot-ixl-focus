@@ -1,0 +1,89 @@
+/* ============================================================
+   IXL 糖果屋扩展 — 功能层样式（配合 content.js）
+   ============================================================ */
+
+/* ---------- 专注模式：JS 打标记的元素统一隐藏（可恢复，不删 DOM） ---------- */
+[data-ixl-cute-hidden] {
+  display: none !important;
+}
+
+/* ---------- 做题页：隐藏 SmartScore 整条统计与所有分数呈现 ---------- */
+[data-ixl-cute="practice"] .statistic-container.smartscore,
+[data-ixl-cute="practice"] .smartscore-container,
+[data-ixl-cute="practice"] .current-smartscore,
+[data-ixl-cute="practice"] .smartscore-text,
+[data-ixl-cute="practice"] .statistic-subheader.smartscore,
+[data-ixl-cute="practice"] #smart-score-info-button,
+[data-ixl-cute="practice"] .smartscore-checkmark-tooltip-container,
+[data-ixl-cute="practice"] .dynamic-height-smartscore-goal-container {
+  display: none !important;
+}
+
+/* 统计栏剩余两项（答题数 / 用时）排得更舒展 */
+[data-ixl-cute="practice"] .practice-statistics {
+  gap: 18px;
+}
+
+/* ---------- Dashboard：卡片上的掌握度分数 ---------- */
+[data-ixl-cute="dashboard"] .smartscore-container,
+[data-ixl-cute="dashboard"] .student-suggested-skills-entry-smart-score {
+  display: none !important;
+}
+
+/* ---------- 答对题数 pill（替代 SmartScore 的正向激励） ---------- */
+#ixl-cute-pill {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: 'Nunito', 'Baloo 2', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(120deg, #9b8cff 0%, #8b7cf6 55%, #f472b6 100%);
+  box-shadow: 0 10px 26px rgba(139, 124, 246, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.4px;
+  user-select: none;
+  pointer-events: none;
+  animation: ixl-cute-in 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+#ixl-cute-pill .ixl-cute-star {
+  font-size: 19px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+#ixl-cute-pill .ixl-cute-num {
+  font-size: 21px;
+  min-width: 26px;
+  text-align: center;
+  color: #fff7d6;
+  text-shadow: 0 2px 6px rgba(120, 60, 180, 0.5);
+}
+#ixl-cute-pill.pop {
+  animation: ixl-cute-pop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes ixl-cute-in {
+  from { transform: translateY(-18px) scale(0.85); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes ixl-cute-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (max-width: 900px) {
+  #ixl-cute-pill {
+    top: auto;
+    bottom: 20px;
+    right: 16px;
+    font-size: 15px;
+    padding: 9px 16px;
+  }
+  #ixl-cute-pill .ixl-cute-num { font-size: 18px; }
+}

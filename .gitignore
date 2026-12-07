@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Xcode user data & local state
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+
+# Build outputs
+build/
+DerivedData/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+.build/
+Package.resolved
+
+# CocoaPods (not used, kept for safety)
+Pods/
+
+# Misc
+*.bak
+*.tmp
+*.log

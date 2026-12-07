@@ -1,0 +1,260 @@
+/* ---------- 0. 圆体字（离线使用系统圆体回退，不加载外部字体） ---------- */
+  :root {
+    --cute-ink:      #4a4458;   /* 主文字：柔紫灰，代替纯黑 */
+    --cute-grape:    #8b7cf6;   /* 主紫 */
+    --cute-grape-d:  #6d5ce0;
+    --cute-pink:     #f472b6;
+    --cute-pink-d:   #ec4fa0;
+    --cute-sky:      #7dd3fc;
+    --cute-mint:     #86e3c3;
+    --cute-butter:   #fde68a;
+    --cute-lilac:    #ddd6fe;
+    --cute-peach:    #fed7aa;
+    --cute-card:     #ffffff;
+    --cute-line:     #ece9fb;
+    --cute-shadow:   0 8px 24px rgba(139, 124, 246, 0.16);
+    --cute-shadow-s: 0 4px 12px rgba(139, 124, 246, 0.14);
+    --cute-font: 'Nunito', 'Baloo 2', 'PingFang SC', 'Hiragino Sans GB',
+                  'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  }
+
+  /* ---------- 1. 全局底色：淡彩渐变 + 小波点 ---------- */
+  html, body {
+    font-family: var(--cute-font) !important;
+    color: var(--cute-ink) !important;
+  }
+  body {
+    background-color: #f6f4ff !important;
+    background-image:
+      radial-gradient(rgba(139, 124, 246, 0.10) 2.5px, transparent 3px),
+      radial-gradient(rgba(244, 114, 182, 0.10) 2.5px, transparent 3px),
+      linear-gradient(160deg, #f4f1ff 0%, #eef6ff 45%, #fff1f8 100%) !important;
+    background-size: 34px 34px, 34px 34px, 100% 100% !important;
+    background-position: 0 0, 17px 17px, 0 0 !important;
+    background-attachment: fixed !important;
+    font-size: 14.5px !important;
+    letter-spacing: 0.1px;
+  }
+  ::selection { background: var(--cute-lilac); color: #3d3580; }
+
+  /* 可爱滚动条 */
+  * { scrollbar-width: thin; scrollbar-color: var(--cute-grape) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--cute-grape), var(--cute-pink));
+    border-radius: 99px; border: 2px solid transparent; background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-track { background: transparent; }
+
+  /* ---------- 2. 顶部导航：亮绿 → 葡萄紫渐变、圆角、柔影 ---------- */
+  .site-nav-outer,
+  .site-nav-header,
+  .shrinkable-site-nav-container {
+    background: linear-gradient(120deg, #9b8cff 0%, #8b7cf6 55%, #7ea6ff 100%) !important;
+    border-radius: 0 0 22px 22px !important;
+    box-shadow: var(--cute-shadow-s) !important;
+  }
+  .site-nav-header-container { border-radius: 0 0 22px 22px; }
+  .site-nav a, .site-nav-lk, .site-nav-header-button,
+  .header-menu-state-label, .nav-search-button,
+  .ixl-nav-category-entry, .menu-list-item {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+  .site-nav a:hover, .site-nav-lk:hover { color: var(--cute-butter) !important; }
+
+  /* 导航按钮 → 糖果 pill */
+  .site-nav-button,
+  a.site-nav-button-sign-in,
+  .site-nav-button-membership {
+    border-radius: 999px !important;
+    padding: 8px 20px !important;
+    font-weight: 800 !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(236, 79, 160, 0.35) !important;
+    transition: transform .15s ease, box-shadow .15s ease !important;
+  }
+  .site-nav-button-sign-in {
+    background: linear-gradient(120deg, #fb7185, #f472b6) !important;
+    color: #fff !important;
+  }
+  .site-nav-button:hover { transform: translateY(-2px) scale(1.03); }
+
+  /* 面包屑 → 白底圆角 pill */
+  .breadcrumb-nav, .site-nav-breadcrumb, .practice-breadcrumb {
+    background: #ffffff !important;
+    border-radius: 999px !important;
+    margin: 12px 16px !important;
+    padding: 8px 22px !important;
+    box-shadow: var(--cute-shadow-s) !important;
+    width: auto !important;
+  }
+  .breadcrumb-nav a { color: var(--cute-grape-d) !important; font-weight: 700; }
+
+  /* ---------- 3. 通用按钮：全员圆角糖果化 ---------- */
+  button, .button, [class*="btn"]:not([class*="text"]),
+  input[type="submit"], input[type="button"] {
+    border-radius: 14px !important;
+    font-family: var(--cute-font) !important;
+    font-weight: 700 !important;
+  }
+  button:not([class*="hamburger"]):not([class*="search"]):not([class*="state-label"]):hover {
+    transform: translateY(-1px);
+  }
+
+  /* ---------- 4. 链接配色 ---------- */
+  a { color: var(--cute-grape-d) !important; }
+  a:hover { color: var(--cute-pink-d) !important; }
+
+  /* ---------- 5. 技能树页面（年级技能列表） ---------- */
+  .skill-tree-category {
+    background: var(--cute-card) !important;
+    border-radius: 22px !important;
+    padding: 18px 18px 14px !important;
+    margin-bottom: 22px !important;
+    box-shadow: var(--cute-shadow) !important;
+    border: 1px solid var(--cute-line) !important;
+  }
+  .skill-tree-skills-header {
+    background: linear-gradient(120deg, var(--cute-lilac), #e0f2fe) !important;
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  .category-name, .skill-tree-skills-header .category-code-and-name {
+    color: var(--cute-grape-d) !important;
+    font-weight: 900 !important;
+    font-size: 15px !important;
+  }
+  /* 每条技能 → 圆角软糖行 */
+  .skill-tree-skill-node {
+    border-radius: 12px !important;
+    padding: 4px 10px !important;
+    transition: background .15s ease, transform .15s ease !important;
+  }
+  .skill-tree-skill-node:hover {
+    background: linear-gradient(120deg, #f3efff, #ffeef7) !important;
+    transform: translateX(4px);
+  }
+  .skill-tree-skill-link, .skill-tree-skill-name {
+    font-weight: 700 !important;
+    color: var(--cute-ink) !important;
+  }
+  .skill-tree-skill-node:hover .skill-tree-skill-name { color: var(--cute-pink-d) !important; }
+  /* 技能编号 →  pastel 小圆牌 */
+  .skill-tree-skill-number, .grades-landing-order-number {
+    background: linear-gradient(135deg, var(--cute-grape), var(--cute-pink)) !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 2px 6px rgba(139,124,246,.35) !important;
+    min-width: 34px !important;
+    text-align: center;
+  }
+  /* 星星保留金色但加圆底 */
+  .skill-node-tooltip-icon-container, .skill-node-practice-icon-container {
+    border-radius: 50% !important;
+  }
+
+  /* ---------- 6. 做题页：题卡大圆角 + 柔影 ---------- */
+  .focused-practice-area {
+    border-radius: 28px !important;
+    box-shadow: 0 16px 44px rgba(139, 124, 246, 0.20) !important;
+    border: 1px solid var(--cute-line) !important;
+    padding: 26px !important;
+    background: #fff !important;
+  }
+  section.practice, article.practice-page {
+    border-radius: 20px;
+  }
+  /* 答题按钮/选项 */
+  .border-container, .border-button-text,
+  .practice button, [class*="answer-button"], [class*="choice"] {
+    border-radius: 18px !important;
+  }
+  .border-container {
+    border: 2px solid var(--cute-line) !important;
+    box-shadow: var(--cute-shadow-s) !important;
+    background: #fff !important;
+    transition: border-color .15s ease, transform .15s ease !important;
+  }
+  .border-container:hover {
+    border-color: var(--cute-grape) !important;
+    transform: translateY(-2px);
+  }
+  .text-emphasized { color: var(--cute-grape-d) !important; }
+
+  /* 左侧分类菜单 */
+  .subcategory-item-link, .category-menu-link, .link-text {
+    border-radius: 12px !important;
+    transition: background .15s ease !important;
+  }
+  .subcategory-item-link:hover, .category-menu-link:hover {
+    background: var(--cute-lilac) !important;
+  }
+  .subcategory-header-link, .subcategory-name {
+    font-weight: 800 !important;
+    color: var(--cute-grape-d) !important;
+  }
+
+  /* ---------- 7. 进度条 / 分数条：圆润化（不改语义色） ---------- */
+  [class*="progress-bar"], [class*="score-bar"], .playkit-progress-bar {
+    border-radius: 999px !important;
+    overflow: hidden;
+  }
+  [class*="progress"]:not([class*="container"]):not([class*="text"]) {
+    border-radius: 999px !important;
+  }
+
+  /* ---------- 8. 通用卡片/表格/面板 ---------- */
+  main .card, [class*="card-container"], [class*="panel"] {
+    border-radius: 20px !important;
+    box-shadow: var(--cute-shadow-s) !important;
+  }
+  table { border-radius: 16px; overflow: hidden; }
+  th {
+    background: linear-gradient(120deg, var(--cute-grape), #7ea6ff) !important;
+    color: #fff !important;
+    font-weight: 800 !important;
+  }
+  td { border-color: var(--cute-line) !important; }
+  tr:nth-child(even) td { background: #faf8ff !important; }
+
+  /* ---------- 9. 输入框 ---------- */
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="search"], textarea, select {
+    border-radius: 14px !important;
+    border: 2px solid var(--cute-line) !important;
+    padding: 9px 14px !important;
+    font-family: var(--cute-font) !important;
+    background: #fff !important;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: var(--cute-grape) !important;
+    box-shadow: 0 0 0 4px rgba(139,124,246,.15) !important;
+  }
+
+  /* ---------- 10. 弹窗/提示 ---------- */
+  [class*="modal"], [class*="dialog"], [class*="tooltip"]:not([class*="icon"]) {
+    border-radius: 20px !important;
+  }
+  .skill-node-tooltip, .playkit-tooltip {
+    border-radius: 14px !important;
+    box-shadow: var(--cute-shadow) !important;
+  }
+
+  /* ---------- 11. 页脚 ---------- */
+  footer, [class*="site-footer"] {
+    border-radius: 22px 22px 0 0 !important;
+    background: #ffffffcc !important;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ---------- 12. 移动端/iPad 适配微调 ---------- */
+  @media (max-width: 900px) {
+    body { font-size: 15px !important; }
+    .site-nav-outer, .site-nav-header { border-radius: 0 0 16px 16px !important; }
+    .focused-practice-area { border-radius: 20px !important; padding: 16px !important; }
+    .skill-tree-category { border-radius: 18px !important; padding: 14px !important; }
+  }
