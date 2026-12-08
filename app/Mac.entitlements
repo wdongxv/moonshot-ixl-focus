@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  App Sandbox entitlements for the macOS target only.
+  App Store / TestFlight validation requires com.apple.security.app-sandbox=true.
+  network.client is required because the app is a WKWebView container loading
+  https://www.ixl.com; a sandboxed app denies outbound network by default.
+  No file/user-selected entitlements needed: inject resources ship inside the
+  bundle and WKWebsiteDataStore writes inside the app container automatically.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

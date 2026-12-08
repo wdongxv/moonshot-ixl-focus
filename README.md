@@ -115,6 +115,12 @@ xcodegen generate
   `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption` 构建设置生成，
   不再需要 converter 时代的补丁脚本。本应用只用系统 HTTPS/TLS，属出口豁免。
 - 两个平台 scheme 已共享（`xcshareddata/xcschemes`），Xcode Cloud 可直接选中。
+- macOS target 通过 `app/Mac.entitlements`（`CODE_SIGN_ENTITLEMENTS`）启用
+  App Sandbox（`com.apple.security.app-sandbox=true`，Mac App Store / TestFlight
+  强制要求）与出站网络（`com.apple.security.network.client=true`，WKWebView 加载
+  IXL 远程页面必需，缺失会整页白屏）。无需文件/下载类权限：注入资源随 bundle
+  分发，cookie/缓存由 `WKWebsiteDataStore` 写入 App 容器自动允许。iOS target 不加
+  该文件——iOS 沙盒由系统强制，无此 entitlement 项。改工程配置后记得 `xcodegen generate`。
 
 ## Xcode Cloud → TestFlight
 
