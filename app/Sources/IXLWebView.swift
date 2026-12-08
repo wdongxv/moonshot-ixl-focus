@@ -155,6 +155,7 @@ final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
             popup.bottomAnchor.constraint(equalTo: controller.view.bottomAnchor),
         ])
         controller.modalPresentationStyle = .pageSheet
+        controller.isModalInPresentation = true
         popupController = controller
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }

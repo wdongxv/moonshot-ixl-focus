@@ -13,7 +13,7 @@ App 启动即用 WKWebView 打开 IXL Dashboard，并在页面加载前注入专
 ```
 ixl-inject/
 ├── inject/                   注入资源（只放运行时必要的 4 个文件）
-│   ├── content.js            隔离世界：专注模式（登录入口/精简 Dashboard/隐藏分数/答对计数 pill）
+│   ├── content.js            隔离世界：登录、Dashboard、任务弹窗与练习页逻辑
 │   ├── content.css           糖果屋皮肤
 │   ├── extension.css         隐藏 SmartScore + pill 样式
 │   └── inject_main.js        主世界：只读包装 fetch/XHR，广播答题正确性
@@ -51,7 +51,7 @@ App Store 拒收带 alpha 的图标）。`python3 tools/make_app_icon.py` 一键
 |---|---|---|
 | `inject/content.css` + `inject/extension.css` | defaultClient | 编码成 JS 字符串后建 `<style>` 注入，样式对共享 DOM 立即生效 |
 | `inject/inject_main.js` | **.page 主世界** | 直接包装页面自身 `fetch`/`XMLHttpRequest` |
-| `inject/content.js` | .defaultClient 隔离世界 | DOM 改造、登录跳转、答对计数 pill |
+| `inject/content.js` | .defaultClient 隔离世界 | 登录态、Dashboard 精简、任务状态/日期、练习弹窗与完成逻辑 |
 
 - 原生 WKWebView 的 `WKUserScript(…, in: .page)` 可以直接进主世界，
   **不再需要 Safari 扩展时代的 bootstrap `<script>` 绕行**。
@@ -59,12 +59,64 @@ App Store 拒收带 alpha 的图标）。`python3 tools/make_app_icon.py` 一键
 - 首页固定加载 `https://www.ixl.com/dashboard`；未登录时保留主页面并显示登录按钮。
 - 登录按钮通过 `target="_blank"` 打开独立登录窗口，不会替换主 Dashboard。
 
+## 注入代码运行逻辑
+
+### 1. 登录与首页
+
+`content.js` 在 `document_start` 执行，通过用户菜单和 IXL 自带的 Sign in 按钮判断登录态：
+
+- 未登录时隐藏页面中的其他可见元素，只显示居中的“登录 IXL”按钮。
+- 点击登录按钮使用 `window.open('/signin', '_blank')` 打开独立登录窗口；每次使用新的
+  `_blank` 上下文，避免关闭登录窗口后第二次无法打开。
+- 已登录时移除登录遮罩。App 的首页始终为 `https://www.ixl.com/dashboard`。
+
+### 2. Dashboard 老师任务
+
+Dashboard 加载后，`focusDashboard()` 将页面限制为原生 `From your teacher` 面板：
+
+- 隐藏问候语、学习计划、评估、学习统计、其他两个技能标签以及站点导航和页脚。
+- 原生老师任务列表铺满整个窗口，列表自身保持滚动和原有点击行为。
+- 隐藏每张任务卡原始 SmartScore，但继续读取其文本用于状态判断：分数大于 `80`
+  显示“✓ 已完成”，大于 `90` 优先显示“🌟 优秀作业”；`80` 和 `90` 本身不触发。
+- 从同源只读接口
+  `/dashboard/student/api/suggestions?userId=<uid>` 获取 `suggestedDate`，按 skill ID
+  匹配原生任务卡，在卡片中插入中文“布置于 YYYY年M月D日”标签。
+- 日期和状态注入均为幂等操作，React/IXL 重渲染后会自动补回，不会重复添加。
+
+### 3. 独立任务窗口
+
+在 Dashboard 捕获老师任务链接的点击事件，阻止主页面直接跳转，然后通过
+`window.open(link.href, '_blank')` 打开约 `1200×900` 的独立任务窗口。因此做题期间
+Dashboard 保持原样。
+
+### 4. 练习页专注模式
+
+进入数学、英语、科学、社会学或其他 IXL practice 页面后：
+
+- 将答题区域扩展为全屏，隐藏站点导航、面包屑、页脚和其他非答题内容。
+- 隐藏 SmartScore、计时、已答题数以及自定义答对题数 pill；这些元素只在视觉层隐藏，
+  IXL 仍会正常记录和更新真实数据。
+- 注入代码在隐藏状态下读取真实 SmartScore。分数严格大于 `90` 时，在右下角显示
+  “完成 ✓”按钮。
+- 点击“完成”先通过 `window.opener.location.reload()` 刷新原 Dashboard，再关闭任务窗口；
+  如果 WebView 不允许脚本直接关闭，则回退到 `/dashboard`，由已有窗口导航逻辑收尾。
+
+### 5. 更新与路由兼容
+
+- `MutationObserver` 监听 IXL 动态渲染，持续补充任务日期、状态徽章和完成按钮。
+- 1 秒 URL 轮询处理 IXL 的 SPA/整页混合导航，并重新执行对应页面模式。
+- `inject_main.js` 在页面主世界只读包装 `fetch`/`XMLHttpRequest`，把练习响应中的判题结果
+  通过 `window.postMessage` 广播给隔离世界；它不修改、重试或阻止任何请求。
+- 旧的答对计数仍按 `pesId` 存在 `sessionStorage`（key `ixl-cute-counter-v1`）中，但练习页
+  已按当前需求隐藏其 pill。
+
 ## 功能
 
 - 未登录显示登录按钮，点击后打开独立 `/signin` 登录页
-- Dashboard 只显示老师布置的任务卡
-- 做题页隐藏 SmartScore / 扣分（仅视觉层，DOM 不删，老师端分数不变）
-- 右上角答对计数 pill（按 pesId 分会话存 sessionStorage，key `ixl-cute-counter-v1`）
+- Dashboard 全屏显示老师任务，补充布置日期及“已完成/优秀作业”状态
+- 点击任务打开独立窗口，完成后刷新原 Dashboard
+- 做题页全屏并隐藏 SmartScore、时间和已答题数（仅视觉层，老师端数据不变）
+- SmartScore 大于 90 后显示“完成”按钮
 - 糖果屋皮肤（导航/按钮/题卡/技能树/滚动条等圆角柔色化）
 - MutationObserver + 1 秒 URL 轮询兼容 IXL 的 SPA 路由
 

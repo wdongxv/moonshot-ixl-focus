@@ -19,6 +19,76 @@
   display: none !important;
 }
 
+/* ---------- 做题页：全屏答题，隐藏所有统计信息 ---------- */
+[data-ixl-cute="practice"] body > :not(#practice-page-container):not(script):not(style),
+[data-ixl-cute="practice"] .practice-page > :not(.focused-practice-area),
+[data-ixl-cute="practice"] .practice-statistics,
+[data-ixl-cute="practice"] #ixl-cute-pill {
+  display: none !important;
+}
+
+html[data-ixl-cute="practice"],
+[data-ixl-cute="practice"] body,
+[data-ixl-cute="practice"] #practice-page-container,
+[data-ixl-cute="practice"] .practice-page,
+[data-ixl-cute="practice"] .focused-practice-area {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-ixl-cute="practice"],
+[data-ixl-cute="practice"] body {
+  overflow: hidden !important;
+}
+
+[data-ixl-cute="practice"] #practice-page-container,
+[data-ixl-cute="practice"] .focused-practice-area {
+  position: fixed !important;
+  inset: 0 !important;
+}
+
+[data-ixl-cute="practice"] #practice-page-container {
+  z-index: 2147482000 !important;
+}
+
+[data-ixl-cute="practice"] .focused-practice-area {
+  padding: clamp(18px, 4vw, 52px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: auto !important;
+}
+
+[data-ixl-cute="practice"] .practice {
+  width: 100% !important;
+  max-width: 1180px !important;
+  min-height: calc(100vh - 104px) !important;
+  margin: 0 auto !important;
+}
+
+#ixl-cute-complete {
+  position: fixed !important;
+  right: 28px !important;
+  bottom: 26px !important;
+  z-index: 2147483647 !important;
+  padding: 14px 28px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: linear-gradient(120deg, #34d399, #22c55e) !important;
+  box-shadow: 0 12px 28px rgba(34, 197, 94, .36) !important;
+  font: 900 18px/1.2 'Nunito', 'PingFang SC', system-ui, sans-serif !important;
+  cursor: pointer !important;
+  animation: ixl-cute-in .35s cubic-bezier(.22, 1.4, .36, 1) both !important;
+}
+
+#ixl-cute-complete:hover {
+  transform: translateY(-2px) scale(1.04) !important;
+}
+
 /* 统计栏剩余两项（答题数 / 用时）排得更舒展 */
 [data-ixl-cute="practice"] .practice-statistics {
   gap: 18px;
@@ -30,7 +100,118 @@
   display: none !important;
 }
 
-/* ---------- Dashboard：补回的「老师布置日期」标签 ---------- */
+.ixl-cute-task-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  margin-left: 10px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  color: #16794b !important;
+  background: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+  box-shadow: 0 2px 7px rgba(34, 197, 94, .16) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+.ixl-cute-task-status[data-status="excellent"] {
+  color: #9a5b00 !important;
+  background: linear-gradient(120deg, #fef3c7, #ffedd5) !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, .2) !important;
+}
+
+/* ---------- Dashboard：首页只让老师任务占满整个窗口 ---------- */
+html[data-ixl-cute="dashboard"],
+html[data-ixl-cute="dashboard"] body {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  overflow: hidden !important;
+}
+
+html[data-ixl-cute="dashboard"] body > :not(#student-dashboard-container):not(script):not(style) {
+  display: none !important;
+}
+
+[data-ixl-cute="dashboard"] #student-dashboard-container,
+[data-ixl-cute="dashboard"] #maincontent,
+[data-ixl-cute="dashboard"] .student-dashboard-content,
+[data-ixl-cute="dashboard"] .what-should-i-work-on-container {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+[data-ixl-cute="dashboard"] #student-dashboard-container {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+}
+
+[data-ixl-cute="dashboard"] #maincontent,
+[data-ixl-cute="dashboard"] .student-dashboard-content {
+  padding: 0 !important;
+}
+
+[data-ixl-cute="dashboard"] .student-dashboard-content,
+[data-ixl-cute="dashboard"] .what-should-i-work-on-container,
+[data-ixl-cute="dashboard"] .what-should-i-work-on-container > .containers,
+[data-ixl-cute="dashboard"] .skill-panels-container,
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS,
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS > .student-suggestions-list {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+
+[data-ixl-cute="dashboard"] .what-should-i-work-on-container > .containers,
+[data-ixl-cute="dashboard"] .skill-panels-container,
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS,
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS > .student-suggestions-list,
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS .suggestions {
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+[data-ixl-cute="dashboard"] .what-should-i-work-on-container > .container-header,
+[data-ixl-cute="dashboard"] .skill-panels-container > .navigation-tab-header {
+  display: none !important;
+}
+
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS {
+  visibility: visible !important;
+  opacity: 1 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 18px !important;
+}
+
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS > .student-suggestions-list {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+[data-ixl-cute="dashboard"] #skill-panels-SUGGESTIONS .suggestions {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ---------- Dashboard：插入原生卡片的老师布置日期 ---------- */
 .ixl-cute-assign-date {
   display: inline-flex;
   align-items: center;
@@ -48,7 +229,6 @@
   background: linear-gradient(120deg, #f1ecff 0%, #ffe9f6 100%);
   border: 1px solid rgba(139, 124, 246, 0.32);
   box-shadow: 0 2px 6px rgba(139, 124, 246, 0.16);
-  /* backwards 而非 both：元素在 display:none 折叠组里时不会被冻结在 opacity:0，展开即正常可见 */
   animation: ixl-cute-in 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) backwards;
 }
 .ixl-cute-assign-date .ixl-cute-cal {
@@ -116,6 +296,16 @@
   }
   #ixl-cute-pill .ixl-cute-num { font-size: 18px; }
 }
+html[data-ixl-cute-logged-out] {
+  min-height: 100% !important;
+  background: linear-gradient(160deg, #f4f1ff 0%, #eef6ff 45%, #fff1f8 100%) !important;
+}
+
+html[data-ixl-cute-logged-out] > :not(head):not(#ixl-cute-login) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 #ixl-cute-login {
   position: fixed !important;
   inset: 50% auto auto 50% !important;

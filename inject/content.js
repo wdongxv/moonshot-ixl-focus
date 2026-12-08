@@ -12,7 +12,9 @@
   const STORAGE_KEY = 'ixl-cute-counter-v1';
   const PILL_ID = 'ixl-cute-pill';
   const ROOT_ATTR = 'data-ixl-cute';
+  const LOGGED_OUT_ATTR = 'data-ixl-cute-logged-out';
   const LOGIN_ID = 'ixl-cute-login';
+  const COMPLETE_ID = 'ixl-cute-complete';
 
   const log = (...a) => { try { console.debug('[IXL糖果屋]', ...a); } catch (_) {} };
 
@@ -43,38 +45,28 @@
         login.type = 'button';
         login.textContent = '登录 IXL';
         login.addEventListener('click', () => {
-          window.open('/signin', 'ixl-signin', 'popup=yes,width=760,height=720');
+          window.open('/signin', '_blank', 'popup=yes,width=760,height=720');
         });
         document.documentElement.appendChild(login);
       }
-      document.documentElement.setAttribute(ROOT_ATTR, 'logged-out');
+      document.documentElement.setAttribute(LOGGED_OUT_ATTR, '');
     } else {
       document.getElementById(LOGIN_ID)?.remove();
+      document.documentElement.removeAttribute(LOGGED_OUT_ATTR);
     }
   };
 
   // ------------------------------------------------------------- 2. Dashboard 专注模式
-  // 实测层级（2026-12-07）：
-  //   section.student-dashboard-content
-  //     ├─ header.student-dashboard-header            → 隐藏
-  //     ├─ article.what-should-i-work-on-container    → 保留
-  //     │    ├─ h2.container-header
-  //     │    └─ section.containers
-  //     │         ├─ section.skill-panels-container   → 保留（内部只留学老师 tab/面板）
-  //     │         └─ section.assessment-and-study-plans-container → 隐藏
-  //     └─ article.how-am-i-doing-container           → 隐藏
   const focusDashboard = () => {
     if (!DASH_RE.test(location.pathname)) return;
     const section = document.querySelector('section.student-dashboard-content');
     const keep = document.querySelector('.what-should-i-work-on-container');
     if (!section || !keep) return;
 
-    // 第一级：dashboard 内容区只留学老师 article
     $$(':scope > *', section).forEach((el) => {
       if (el !== keep) el.setAttribute('data-ixl-cute-hidden', 'dashboard');
     });
 
-    // 第二级：article 内的 containers 只留 skill-panels-container（藏测评卡/学习计划等）
     const containers = keep.querySelector('section.containers');
     if (containers) {
       $$(':scope > *', containers).forEach((el) => {
@@ -84,33 +76,59 @@
       });
     }
 
-    // 第三级：面板容器藏掉另外两个 tab 面板，只留 From your teacher
     const panels = keep.querySelector('.skill-panels-container');
     if (panels) {
-      ['#skill-panels-RECENT_SKILLS', '#skill-panels-RECOMMENDED_SKILLS'].forEach((s) => {
-        const p = $(s, panels);
-        if (p) p.setAttribute('data-ixl-cute-hidden', 'panel');
+      ['#skill-panels-RECENT_SKILLS', '#skill-panels-RECOMMENDED_SKILLS'].forEach((selector) => {
+        const panel = $(selector, panels);
+        if (panel) panel.setAttribute('data-ixl-cute-hidden', 'panel');
       });
     }
-    // tab 头里的另外两个按钮也藏掉（tab 头本身保留）
-    ['#skill-tabs-RECENT_SKILLS', '#skill-tabs-RECOMMENDED_SKILLS'].forEach((s) => {
-      const t = $(s);
-      if (t) t.setAttribute('data-ixl-cute-hidden', 'tab');
+    ['#skill-tabs-RECENT_SKILLS', '#skill-tabs-RECOMMENDED_SKILLS'].forEach((selector) => {
+      const tab = $(selector);
+      if (tab) tab.setAttribute('data-ixl-cute-hidden', 'tab');
     });
 
-    // 确保老师 tab 处于激活态
     const teacherTab = $('#skill-tabs-SUGGESTIONS');
     if (teacherTab && !/active/.test(teacherTab.className)) teacherTab.click();
     const teacherPanel = $('#skill-panels-SUGGESTIONS');
     if (teacherPanel) teacherPanel.classList.remove('inactive');
-
     document.documentElement.setAttribute(ROOT_ATTR, 'dashboard');
   };
 
-  // ------------------------------------------------------------- 2b. Dashboard：补回「老师布置日期」
+  // 用隐藏的 SmartScore 判断任务状态，只展示更友好的完成徽章。
+  const enhanceTaskStatuses = () => {
+    if (!DASH_RE.test(location.pathname)) return;
+    $$('.student-suggested-skills-entry').forEach((card) => {
+      const scoreEl = $('.student-suggested-skills-entry-smart-score', card);
+      const score = parseInt((scoreEl?.textContent || '').match(/\d+/)?.[0] || '', 10);
+      const host = $('.student-suggested-skill-link-wrapper', card);
+      if (!host) return;
+
+      const status = Number.isFinite(score) && score > 90 ? 'excellent' : Number.isFinite(score) && score > 80 ? 'completed' : '';
+      const badge = $('.ixl-cute-task-status', host);
+      if (!status) {
+        if (badge) badge.remove();
+        return;
+      }
+      const text = status === 'excellent' ? '🌟 优秀作业' : '✓ 已完成';
+      // 仅在状态/文案变化时写 DOM，避免无条件 textContent 重写触发 MutationObserver 自循环
+      if (!badge) {
+        const el = document.createElement('span');
+        el.className = 'ixl-cute-task-status';
+        el.dataset.status = status;
+        el.textContent = text;
+        host.appendChild(el);
+      } else if (badge.dataset.status !== status || badge.textContent !== text) {
+        badge.dataset.status = status;
+        badge.textContent = text;
+      }
+    });
+  };
+
+  // ------------------------------------------------------------- 2b. Dashboard：插入老师布置日期
   // 背景（2026-12-07 实测）：新版卡片组件不再渲染布置日期，但同源接口
   //   /dashboard/student/api/suggestions?userId=<uid> 仍返回每条的 suggestedDate（毫秒时间戳）。
-  // 这里只读拉取该接口（页面本身也会调，不新增/不拦截任何业务请求），按 skillId 匹配卡片注入日期。
+  // 只读拉取接口，按 skillId 匹配原生任务卡。
   const ASSIGN_ATTR = 'data-ixl-cute-dated';
   let suggestionsPromise = null;
   let dateTimer = null;
@@ -156,17 +174,13 @@
   // 本地时区日期；同年只显示月日，跨年带年份
   const formatAssignDate = (ms) => {
     const d = new Date(ms);
-    const sameYear = d.getFullYear() === new Date().getFullYear();
-    return d.toLocaleDateString('en-US', sameYear
-      ? { month: 'short', day: 'numeric' }
-      : { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   const enhanceTeacherDates = async () => {
     if (!DASH_RE.test(location.pathname)) return;
     const panel = $('#skill-panels-SUGGESTIONS');
     if (!panel) return;
-    // 只处理还没注入过日期的卡片（幂等，避免 React 重渲染后的重复/循环）
     const infos = $$('[id^="student-suggested-skills-entry-info"]', panel).filter(
       (el) => !el.closest(`[${ASSIGN_ATTR}]`)
     );
@@ -174,24 +188,19 @@
     const dateMap = await fetchSuggestionDates();
     if (!dateMap.size) return;
     infos.forEach((info) => {
-      const m = info.id.match(/(\d+)$/);
-      if (!m) return;
-      const ms = dateMap.get(m[1]);
+      const id = info.id.match(/(\d+)$/)?.[1];
+      const ms = id && dateMap.get(id);
       if (!ms) return;
       const card = info.closest('.student-suggested-skills-entry');
       if (!card || card.hasAttribute(ASSIGN_ATTR)) return;
-      const host = info.parentElement || card; // .additional-content
       const label = document.createElement('div');
       label.className = 'ixl-cute-assign-date';
-      label.innerHTML =
-        '<span class="ixl-cute-cal">📅</span><span class="ixl-cute-assign-text">布置于 ' +
-        formatAssignDate(ms) + '</span>';
-      host.appendChild(label);
+      label.innerHTML = `<span class="ixl-cute-cal">📅</span><span class="ixl-cute-assign-text">布置于 ${formatAssignDate(ms)}</span>`;
+      (info.parentElement || card).appendChild(label);
       card.setAttribute(ASSIGN_ATTR, String(ms));
     });
   };
 
-  // 节流调度：observer 会高频触发，350ms 合并一次
   const scheduleDateEnhance = () => {
     if (dateTimer) return;
     dateTimer = setTimeout(() => {
@@ -214,6 +223,37 @@
   let observerStarted = false;
 
   const getPesId = () => window.__PRACTICE_MODEL__?.pesId || null;
+
+  const readSmartScore = () => {
+    const el = $('#smartscore-container-id, .statistic-container.smartscore .statistic-content, .current-smartscore');
+    if (!el) return null;
+    const n = parseInt((el.innerText || el.textContent || '').match(/\d+/)?.[0] || '', 10);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const updateCompleteButton = () => {
+    const score = readSmartScore();
+    let button = document.getElementById(COMPLETE_ID);
+    if (score === null || score <= 90) {
+      button?.remove();
+      return;
+    }
+    if (!button) {
+      button = document.createElement('button');
+      button.id = COMPLETE_ID;
+      button.type = 'button';
+      button.textContent = '完成 ✓';
+      button.addEventListener('click', () => {
+        try {
+          if (window.opener && !window.opener.closed) window.opener.location.reload();
+        } catch (_) {}
+        window.close();
+        // WKWebView 若不允许脚本直接关闭，则回到 Dashboard；现有窗口代理会关闭弹窗并刷新首页。
+        setTimeout(() => location.replace('/dashboard'), 120);
+      });
+      document.documentElement.appendChild(button);
+    }
+  };
 
   const wrongSignalPresent = () => {
     // 错误反馈的稳定信号（YUI3 + 新版共存）
@@ -266,6 +306,7 @@
     correctCount = stored[currentPesId] || 0;
     lastAttempted = readAttempted();
     ensurePill();
+    updateCompleteButton();
     log('做题模式 pesId =', currentPesId, '历史答对数 =', correctCount);
 
     if (observerStarted) return;
@@ -283,6 +324,7 @@
         if (lastAttempted !== null && now > lastAttempted) onAttemptedChanged(now);
         lastAttempted = now;
       }
+      updateCompleteButton();
     });
     mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
     // 兜底：每 2s 轮询一次统计数字（部分 qgen 题型不触发标准 mutation 文本冒泡）
@@ -292,6 +334,7 @@
         if (lastAttempted !== null && now > lastAttempted) onAttemptedChanged(now);
         lastAttempted = now;
       }
+      updateCompleteButton();
     }, 2000);
   };
 
@@ -308,6 +351,7 @@
     enforceAuth();
     if (DASH_RE.test(location.pathname)) {
       focusDashboard();
+      enhanceTaskStatuses();
       enhanceTeacherDates();
     } else if (PRACTICE_RE.test(location.pathname) || /practice-jsp/.test(document.body?.className || '')) {
       startPracticeMode();
@@ -318,11 +362,20 @@
 
   // document_start 时 body 可能还没好，等一等再调度，并用 observer 兼容 SPA
   const boot = () => {
+    document.addEventListener('click', (event) => {
+      if (!DASH_RE.test(location.pathname)) return;
+      const link = event.target.closest?.('#skill-panels-SUGGESTIONS a[data-suggestion-link], #skill-panels-SUGGESTIONS a.student-suggested-skill-link');
+      if (!link?.href) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.open(link.href, '_blank', 'popup=yes,width=1200,height=900');
+    }, true);
     route();
     const mo = new MutationObserver(() => {
       enforceAuth();
       if (DASH_RE.test(location.pathname)) {
         focusDashboard();
+        enhanceTaskStatuses();
         scheduleDateEnhance();
       }
     });
