@@ -3,12 +3,8 @@
 //  探月 IXL 专注模式
 //
 //  WKWebView 容器：打开 IXL 首页，并在 document_start 注入 inject/ 下的资源：
-//  - inject/inject_main.js（.page 主世界：包装页面自身 fetch/XHR）
-//  - inject/content.js（.defaultClient 隔离世界：DOM 改造与答对计数）
+//  - inject/content.js（隔离世界：专注界面与本轮统计）
 //  - inject/content.css + inject/extension.css（以 <style> 注入）
-//
-//  两个世界通过 window.postMessage（tag: ixl-cute-hook）通信，
-//  与原 Safari Web Extension 的运行模型一致，但无需 bootstrap 脚本绕行。
 //
 
 import SwiftUI
@@ -37,22 +33,7 @@ enum IXLInjector {
             }
         }
 
-        // 2. 主世界脚本：直接以 .page 世界注入，原生 WKWebView 支持，
-        //    不再需要 Safari 扩展里的 bootstrap <script> 方案。
-        if let hook = loadBundleText(path: "inject/inject_main.js") {
-            controller.addUserScript(
-                WKUserScript(
-                    source: hook,
-                    injectionTime: .atDocumentStart,
-                    forMainFrameOnly: true,
-                    in: .page
-                )
-            )
-        } else {
-            NSLog("[IXL] 缺失主世界脚本：inject/inject_main.js")
-        }
-
-        // 3. 隔离世界业务脚本
+        // 2. 隔离世界业务脚本
         if let content = loadBundleText(path: "inject/content.js") {
             controller.addUserScript(
                 WKUserScript(
@@ -169,7 +150,10 @@ final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
             backing: .buffered,
             defer: false
         )
-        window.title = "登录 IXL"
+        // The coordinator owns the window under ARC, including while AppKit closes it.
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.title = navigationAction.request.url?.path.hasPrefix("/signin") == true ? "登录 IXL" : "IXL 专注练习"
         window.contentView = popup
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -183,16 +167,28 @@ final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
         guard webView !== mainWebView,
               webView.url?.path.hasPrefix("/dashboard") == true else { return }
 
+#if os(macOS)
+        guard popupWindow?.contentView === webView else { return }
+#endif
         mainWebView?.load(URLRequest(url: IXLInjector.homeURL))
 #if os(iOS)
         popupController?.dismiss(animated: true)
         popupController = nil
 #elseif os(macOS)
         popupWindow?.close()
-        popupWindow = nil
 #endif
     }
 }
+
+#if os(macOS)
+extension NavigationCoordinator: NSWindowDelegate {
+    func windowWillClose(_ notification: Notification) {
+        if let window = notification.object as? NSWindow, popupWindow === window {
+            popupWindow = nil
+        }
+    }
+}
+#endif
 
 // MARK: - 跨平台 SwiftUI 封装
 

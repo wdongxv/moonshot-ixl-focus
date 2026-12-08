@@ -1,6 +1,5 @@
 // content.js — IXL 糖果屋学生专注模式（ISOLATED world, document_start）
-// 功能：未登录显示登录按钮 / Dashboard 只留学老师任务 / 隐藏 SmartScore 与扣分 / 只显示答对题数
-// 纯展示层：不修改、不拦截任何业务请求；服务端 SmartScore 仍由 IXL 正常记录。
+// Dashboard 保留老师任务。练习使用 IXL 原题和判题，按本轮题数结算。
 
 (() => {
   'use strict';
@@ -8,13 +7,10 @@
   // ------------------------------------------------------------- 常量
   const SIGNIN_RE = /\/signin(\/|$)/i;
   const DASH_RE = /\/dashboard(\/|$)/i;
-  const PRACTICE_RE = /\/(math|ela|science|social-studies|spanish)\/grade-|\/practice\//i;
-  const STORAGE_KEY = 'ixl-cute-counter-v1';
-  const PILL_ID = 'ixl-cute-pill';
+  const ROUND_LENGTH = 10;
   const ROOT_ATTR = 'data-ixl-cute';
   const LOGGED_OUT_ATTR = 'data-ixl-cute-logged-out';
   const LOGIN_ID = 'ixl-cute-login';
-  const COMPLETE_ID = 'ixl-cute-complete';
 
   const log = (...a) => { try { console.debug('[IXL糖果屋]', ...a); } catch (_) {} };
 
@@ -93,36 +89,6 @@
     const teacherPanel = $('#skill-panels-SUGGESTIONS');
     if (teacherPanel) teacherPanel.classList.remove('inactive');
     document.documentElement.setAttribute(ROOT_ATTR, 'dashboard');
-  };
-
-  // 用隐藏的 SmartScore 判断任务状态，只展示更友好的完成徽章。
-  const enhanceTaskStatuses = () => {
-    if (!DASH_RE.test(location.pathname)) return;
-    $$('.student-suggested-skills-entry').forEach((card) => {
-      const scoreEl = $('.student-suggested-skills-entry-smart-score', card);
-      const score = parseInt((scoreEl?.textContent || '').match(/\d+/)?.[0] || '', 10);
-      const host = $('.student-suggested-skill-link-wrapper', card);
-      if (!host) return;
-
-      const status = Number.isFinite(score) && score > 90 ? 'excellent' : Number.isFinite(score) && score > 80 ? 'completed' : '';
-      const badge = $('.ixl-cute-task-status', host);
-      if (!status) {
-        if (badge) badge.remove();
-        return;
-      }
-      const text = status === 'excellent' ? '🌟 优秀作业' : '✓ 已完成';
-      // 仅在状态/文案变化时写 DOM，避免无条件 textContent 重写触发 MutationObserver 自循环
-      if (!badge) {
-        const el = document.createElement('span');
-        el.className = 'ixl-cute-task-status';
-        el.dataset.status = status;
-        el.textContent = text;
-        host.appendChild(el);
-      } else if (badge.dataset.status !== status || badge.textContent !== text) {
-        badge.dataset.status = status;
-        badge.textContent = text;
-      }
-    });
   };
 
   // ------------------------------------------------------------- 2b. Dashboard：插入老师布置日期
@@ -209,154 +175,199 @@
     }, 350);
   };
 
-  // ------------------------------------------------------------- 3. 做题页：隐藏分数 + 答对计数
-  const loadCounter = () => {
-    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
-  };
-  const saveCounter = (o) => {
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(o)); } catch (_) {}
-  };
+  // ------------------------------------------------------------- 3. 练习轮次
+  const ACTIVE_ITEM = ':is(.practice-item-root.practice-item-display, ' +
+    '.practice-item:not(.practice-item-hidden):not(.practice-item-hidden-fade-out))';
+  let round = null;
 
-  let currentPesId = null;
-  let correctCount = 0;
-  let lastAttempted = null;
-  let observerStarted = false;
-
-  const getPesId = () => window.__PRACTICE_MODEL__?.pesId || null;
-
-  const readSmartScore = () => {
-    const el = $('#smartscore-container-id, .statistic-container.smartscore .statistic-content, .current-smartscore');
-    if (!el) return null;
-    const n = parseInt((el.innerText || el.textContent || '').match(/\d+/)?.[0] || '', 10);
-    return Number.isFinite(n) ? n : null;
+  const readAttempted = (host) => {
+    const value = $('.problems-attempted .statistic-content', host)?.textContent.trim();
+    return value && /^\d+$/.test(value) ? Number(value) : null;
   };
 
-  const updateCompleteButton = () => {
-    const score = readSmartScore();
-    let button = document.getElementById(COMPLETE_ID);
-    if (score === null || score <= 90) {
-      button?.remove();
+  const readQuestion = (host) => $(
+    '.question-and-submission-view.fade-in .ixl-practice-crate > :not(input)', host
+  );
+
+  const readFeedback = (host) => {
+    const wrongNext = $(`${ACTIVE_ITEM} .feedback-display > .next-problem button`, host);
+    if (wrongNext) return { element: wrongNext, correct: false, next: wrongNext };
+
+    const explanation = $(`${ACTIVE_ITEM} .correct-answer-explanation-container:not(.hidden)`, host);
+    if (explanation) {
+      return { element: explanation, correct: true, next: $('.cae-footer button', explanation) };
+    }
+
+    const accolade = $$(
+      `${ACTIVE_ITEM} .accolades, ${ACTIVE_ITEM} .goal-reached-accolades`,
+      host
+    ).find((element) => element.textContent.trim());
+    return accolade ? { element: accolade, correct: true } : null;
+  };
+
+  const showResult = (session) => {
+    session.finished = true;
+    session.observer.disconnect();
+    session.controls.remove();
+
+    const result = document.createElement('dialog');
+    result.id = 'ixl-focus-result';
+    result.setAttribute('aria-labelledby', 'ixl-focus-result-title');
+    result.addEventListener('cancel', (event) => event.preventDefault());
+    result.innerHTML = `
+      <h2 id="ixl-focus-result-title">本轮练习</h2>
+      <dl>
+        <div><dt>已答</dt><dd>${session.total}</dd></div>
+        <div><dt>答对</dt><dd>${session.correct}</dd></div>
+        <div><dt>答错</dt><dd>${session.total - session.correct}</dd></div>
+      </dl>
+      <button type="button" autofocus>返回任务</button>
+    `;
+    $('button', result).addEventListener('click', returnToDashboard);
+    session.result = result;
+    document.body.appendChild(result);
+    document.documentElement.setAttribute('data-ixl-focus-finished', '');
+    if (typeof result.showModal === 'function') {
+      result.showModal();
+    } else {
+      // iOS 15.0–15.3 的 WebKit 没有原生 dialog。
+      result.classList.add('ixl-focus-result-fallback');
+      result.setAttribute('role', 'dialog');
+      result.setAttribute('aria-modal', 'true');
+      result.setAttribute('open', '');
+      $('button', result).focus();
+    }
+  };
+
+  const returnToDashboard = () => {
+    // 由原生窗口代理关闭弹窗并刷新首页。
+    location.replace('/dashboard');
+  };
+
+  const updateRound = (session) => {
+    const attempted = readAttempted(session.host);
+    if (attempted === null) return;
+
+    const feedback = readFeedback(session.host);
+    if (feedback?.next && feedback.next.textContent.trim() !== '下一题') {
+      feedback.next.textContent = '下一题';
+    }
+
+    // 页面可能先更新题数，也可能先渲染反馈。每个题号只接收一次新的反馈。
+    const activeFeedback = feedback?.element ?? null;
+    if (session.attempted === null) {
+      session.attempted = attempted;
+      session.activeFeedback = activeFeedback;
+      session.question = readQuestion(session.host);
       return;
     }
-    if (!button) {
-      button = document.createElement('button');
-      button.id = COMPLETE_ID;
-      button.type = 'button';
-      button.textContent = '完成 ✓';
-      button.addEventListener('click', () => {
-        try {
-          if (window.opener && !window.opener.closed) window.opener.location.reload();
-        } catch (_) {}
-        window.close();
-        // WKWebView 若不允许脚本直接关闭，则回到 Dashboard；现有窗口代理会关闭弹窗并刷新首页。
-        setTimeout(() => location.replace('/dashboard'), 120);
-      });
-      document.documentElement.appendChild(button);
+    if (!feedback) {
+      const question = readQuestion(session.host);
+      if (question && question !== session.question) {
+        // 换题后才收到的新反馈不能补算到上一道未识别的题。
+        if (session.question && attempted > session.attempted && !session.pending) {
+          session.incomplete = true;
+          session.attempted = attempted;
+        }
+        session.question = question;
+        session.awaitingFeedback = true;
+      }
+    }
+    if (activeFeedback !== session.activeFeedback) {
+      session.activeFeedback = activeFeedback;
+      if (feedback && (session.awaitingFeedback || attempted > session.attempted)) {
+        session.pending ??= feedback;
+      }
+    }
+
+    if (attempted < session.attempted || attempted > session.attempted + 1) {
+      session.incomplete = true;
+      return;
+    }
+    if (attempted === session.attempted || !session.pending) return;
+
+    const outcome = session.pending;
+    session.pending = null;
+    session.awaitingFeedback = false;
+    session.attempted = attempted;
+    session.total += 1;
+    session.correct += Number(outcome.correct);
+
+    if (!session.incomplete && session.total === ROUND_LENGTH) {
+      showResult(session);
+    } else if (outcome.next && !outcome.next.disabled && outcome.element === activeFeedback) {
+      // 沿用 IXL 的下一题动作，跳过逐题讲解。提交答案仍由孩子操作。
+      outcome.next.click();
     }
   };
 
-  const wrongSignalPresent = () => {
-    // 错误反馈的稳定信号（YUI3 + 新版共存）
-    if ($$('.incorrect, [class*=" incorrect"], [class^="incorrect"]').some(visible)) return true;
-    const expl = $('.correct-answer-explanation-container');
-    if (expl && !/hidden/.test(expl.className) && visible(expl)) return true;
-    if ($$('.yui3-correctanswer').some((el) => visible(el) && !/hidden/.test(el.className))) return true;
-    return false;
-  };
-
-  const readAttempted = () => {
-    const el = $('.statistic-container.problems-attempted .statistic-content, .problems-attempted .statistic-content');
-    if (!el) return null;
-    const n = parseInt((el.innerText || '').replace(/\D/g, ''), 10);
-    return Number.isFinite(n) ? n : null;
-  };
-
-  const ensurePill = () => {
-    let pill = document.getElementById(PILL_ID);
-    if (!pill) {
-      pill = document.createElement('div');
-      pill.id = PILL_ID;
-      pill.innerHTML = '<span class="ixl-cute-star">⭐</span><span class="ixl-cute-label">答对</span><b class="ixl-cute-num">0</b><span class="ixl-cute-label">题</span>';
-      document.documentElement.appendChild(pill);
+  const finishEarly = (session) => {
+    updateRound(session);
+    if (session.finished) return;
+    if (session.incomplete || session.attempted === null ||
+        readAttempted(session.host) !== session.attempted) {
+      const message = $('#ixl-focus-message', session.controls);
+      message.textContent = '这轮有题目暂未取得判题结果。';
+      message.hidden = false;
+      const button = $('button', session.controls);
+      button.textContent = '返回任务';
+      button.removeEventListener('click', session.finish);
+      button.addEventListener('click', returnToDashboard);
+      return;
     }
-    pill.querySelector('.ixl-cute-num').textContent = String(correctCount);
-    return pill;
+    showResult(session);
   };
 
-  const onAttemptedChanged = (now) => {
-    const wrong = wrongSignalPresent();
-    log('题目完成, attempted =', now, '错误信号 =', wrong);
-    if (!wrong) {
-      correctCount += 1;
-      const all = loadCounter();
-      all[currentPesId || 'unknown'] = correctCount;
-      saveCounter(all);
-      ensurePill();
-      const pill = document.getElementById(PILL_ID);
-      pill.classList.remove('pop');
-      void pill.offsetWidth; // 重启动画
-      pill.classList.add('pop');
-    }
+  const stopPractice = () => {
+    round?.observer.disconnect();
+    round?.controls.remove();
+    round?.result?.remove();
+    document.documentElement.removeAttribute('data-ixl-focus-finished');
+    round = null;
   };
 
-  const startPracticeMode = () => {
+  const startPractice = (host) => {
+    if (round?.host === host) return;
+    stopPractice();
     document.documentElement.setAttribute(ROOT_ATTR, 'practice');
-    currentPesId = getPesId();
-    const stored = loadCounter();
-    correctCount = stored[currentPesId] || 0;
-    lastAttempted = readAttempted();
-    ensurePill();
-    updateCompleteButton();
-    log('做题模式 pesId =', currentPesId, '历史答对数 =', correctCount);
 
-    if (observerStarted) return;
-    observerStarted = true;
-    const mo = new MutationObserver(() => {
-      // pesId 变化 = 新的一轮练习，重新取计数
-      const pes = getPesId();
-      if (pes && pes !== currentPesId) {
-        currentPesId = pes;
-        correctCount = loadCounter()[pes] || 0;
-        ensurePill();
-      }
-      const now = readAttempted();
-      if (now !== null && now !== lastAttempted) {
-        if (lastAttempted !== null && now > lastAttempted) onAttemptedChanged(now);
-        lastAttempted = now;
-      }
-      updateCompleteButton();
+    const controls = document.createElement('div');
+    controls.id = 'ixl-focus-controls';
+    controls.innerHTML = `
+      <p id="ixl-focus-message" role="status" hidden></p>
+      <button type="button">结束练习</button>
+    `;
+    document.body.appendChild(controls);
+
+    const session = {
+      host, controls, attempted: null, question: null, activeFeedback: null, pending: null,
+      total: 0, correct: 0, awaitingFeedback: true, incomplete: false, finished: false
+    };
+    session.finish = () => finishEarly(session);
+    $('button', controls).addEventListener('click', session.finish);
+    session.observer = new MutationObserver(() => updateRound(session));
+    session.observer.observe(host, {
+      subtree: true, childList: true, characterData: true, attributes: true,
+      attributeFilter: ['class', 'disabled', 'hidden']
     });
-    mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-    // 兜底：每 2s 轮询一次统计数字（部分 qgen 题型不触发标准 mutation 文本冒泡）
-    setInterval(() => {
-      const now = readAttempted();
-      if (now !== null && now !== lastAttempted) {
-        if (lastAttempted !== null && now > lastAttempted) onAttemptedChanged(now);
-        lastAttempted = now;
-      }
-      updateCompleteButton();
-    }, 2000);
+    round = session;
+    updateRound(session);
   };
-
-  // ------------------------------------------------------------- 4. 网络钩子消息（辅助校验，当前版本仅记录）
-  window.addEventListener('message', (ev) => {
-    if (ev.source !== window || !ev.data || ev.data.source !== 'ixl-cute-hook') return;
-    if (ev.data.type === 'pose' && ev.data.correct !== null && ev.data.correct !== undefined) {
-      log('网络钩子判题 =', ev.data.correct, ev.data.url);
-    }
-  });
 
   // ------------------------------------------------------------- 路由调度
   const route = () => {
     enforceAuth();
-    if (DASH_RE.test(location.pathname)) {
-      focusDashboard();
-      enhanceTaskStatuses();
-      enhanceTeacherDates();
-    } else if (PRACTICE_RE.test(location.pathname) || /practice-jsp/.test(document.body?.className || '')) {
-      startPracticeMode();
+    const practice = $('#practice-page-container');
+    if (practice && !DASH_RE.test(location.pathname)) {
+      startPractice(practice);
     } else {
-      document.documentElement.setAttribute(ROOT_ATTR, 'site');
+      stopPractice();
+      if (DASH_RE.test(location.pathname)) {
+        focusDashboard();
+        scheduleDateEnhance();
+      } else if (document.documentElement.getAttribute(ROOT_ATTR) !== 'site') {
+        document.documentElement.setAttribute(ROOT_ATTR, 'site');
+      }
     }
   };
 
@@ -371,15 +382,8 @@
       window.open(link.href, '_blank', 'popup=yes,width=1200,height=900');
     }, true);
     route();
-    const mo = new MutationObserver(() => {
-      enforceAuth();
-      if (DASH_RE.test(location.pathname)) {
-        focusDashboard();
-        enhanceTaskStatuses();
-        scheduleDateEnhance();
-      }
-    });
-    mo.observe(document.documentElement, { childList: true, subtree: true });
+    const observer = new MutationObserver(route);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
     // URL 变化兜底（IXL 多为整页跳转，成本极低）
     let lastUrl = location.href;
     setInterval(() => {
