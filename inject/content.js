@@ -1,5 +1,5 @@
 // content.js — IXL 糖果屋学生专注模式（ISOLATED world, document_start）
-// 功能：未登录跳登录 / Dashboard 只留学老师任务 / 隐藏 SmartScore 与扣分 / 只显示答对题数
+// 功能：未登录显示登录按钮 / Dashboard 只留学老师任务 / 隐藏 SmartScore 与扣分 / 只显示答对题数
 // 纯展示层：不修改、不拦截任何业务请求；服务端 SmartScore 仍由 IXL 正常记录。
 
 (() => {
@@ -12,6 +12,7 @@
   const STORAGE_KEY = 'ixl-cute-counter-v1';
   const PILL_ID = 'ixl-cute-pill';
   const ROOT_ATTR = 'data-ixl-cute';
+  const LOGIN_ID = 'ixl-cute-login';
 
   const log = (...a) => { try { console.debug('[IXL糖果屋]', ...a); } catch (_) {} };
 
@@ -28,12 +29,27 @@
     return true;
   };
 
-  // ------------------------------------------------------------- 1. 未登录跳登录
+  // ------------------------------------------------------------- 1. 未登录时保留 Dashboard，并另开登录页
   const enforceAuth = () => {
     if (SIGNIN_RE.test(location.pathname)) return;
     if (!isSignedIn()) {
-      log('未登录，跳转 /signin');
-      location.replace('/signin');
+      if (!DASH_RE.test(location.pathname)) {
+        location.replace('/dashboard');
+        return;
+      }
+      if (!document.getElementById(LOGIN_ID)) {
+        const login = document.createElement('button');
+        login.id = LOGIN_ID;
+        login.type = 'button';
+        login.textContent = '登录 IXL';
+        login.addEventListener('click', () => {
+          window.open('/signin', 'ixl-signin', 'popup=yes,width=760,height=720');
+        });
+        document.documentElement.appendChild(login);
+      }
+      document.documentElement.setAttribute(ROOT_ATTR, 'logged-out');
+    } else {
+      document.getElementById(LOGIN_ID)?.remove();
     }
   };
 
@@ -304,6 +320,7 @@
   const boot = () => {
     route();
     const mo = new MutationObserver(() => {
+      enforceAuth();
       if (DASH_RE.test(location.pathname)) {
         focusDashboard();
         scheduleDateEnhance();

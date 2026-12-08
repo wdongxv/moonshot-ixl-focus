@@ -116,3 +116,21 @@
   }
   #ixl-cute-pill .ixl-cute-num { font-size: 18px; }
 }
+#ixl-cute-login {
+  position: fixed !important;
+  inset: 50% auto auto 50% !important;
+  z-index: 2147483647 !important;
+  transform: translate(-50%, -50%) !important;
+  padding: 15px 34px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(120deg, #8b7cf6, #f472b6) !important;
+  color: #fff !important;
+  box-shadow: 0 12px 32px rgba(109, 92, 224, .35) !important;
+  font: 800 18px/1.2 system-ui, -apple-system, sans-serif !important;
+  cursor: pointer !important;
+}
+
+#ixl-cute-login:hover {
+  transform: translate(-50%, calc(-50% - 2px)) scale(1.03) !important;
+}

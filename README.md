@@ -1,7 +1,7 @@
 # 探月 IXL 专注模式（WKWebView 原生 App，macOS + iOS）
 
 面向探月学校全体同学的 IXL 专注模式 + 糖果屋皮肤。
-App 启动即用 WKWebView 打开 IXL 首页，并在页面加载前注入专注模式 JS/CSS。
+App 启动即用 WKWebView 打开 IXL Dashboard，并在页面加载前注入专注模式 JS/CSS。
 纯前端注入，不收集任何数据，不拦截/修改业务请求，服务端 SmartScore 照常计分。
 
 > 历史：本项目最初是 Safari Web Extension（converter 双平台 App），因 Xcode Cloud 签名链
@@ -13,7 +13,7 @@ App 启动即用 WKWebView 打开 IXL 首页，并在页面加载前注入专注
 ```
 ixl-inject/
 ├── inject/                   注入资源（只放运行时必要的 4 个文件）
-│   ├── content.js            隔离世界：专注模式（跳登录/精简 Dashboard/隐藏分数/答对计数 pill）
+│   ├── content.js            隔离世界：专注模式（登录入口/精简 Dashboard/隐藏分数/答对计数 pill）
 │   ├── content.css           糖果屋皮肤
 │   ├── extension.css         隐藏 SmartScore + pill 样式
 │   └── inject_main.js        主世界：只读包装 fetch/XHR，广播答题正确性
@@ -56,12 +56,12 @@ App Store 拒收带 alpha 的图标）。`python3 tools/make_app_icon.py` 一键
 - 原生 WKWebView 的 `WKUserScript(…, in: .page)` 可以直接进主世界，
   **不再需要 Safari 扩展时代的 bootstrap `<script>` 绕行**。
 - 两个世界仍通过 `window.postMessage`（tag `ixl-cute-hook`）通信，JS 业务逻辑零改动。
-- 首页固定加载 `https://www.ixl.com/`；未登录时 content.js 自行 `location.replace('/signin')`。
-- `target="_blank"` 链接在当前 WebView 内打开，不会点了没反应。
+- 首页固定加载 `https://www.ixl.com/dashboard`；未登录时保留主页面并显示登录按钮。
+- 登录按钮通过 `target="_blank"` 打开独立登录窗口，不会替换主 Dashboard。
 
 ## 功能
 
-- 未登录自动跳 `/signin`
+- 未登录显示登录按钮，点击后打开独立 `/signin` 登录页
 - Dashboard 只显示老师布置的任务卡
 - 做题页隐藏 SmartScore / 扣分（仅视觉层，DOM 不删，老师端分数不变）
 - 右上角答对计数 pill（按 pesId 分会话存 sessionStorage，key `ixl-cute-counter-v1`）

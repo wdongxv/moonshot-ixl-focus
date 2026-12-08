@@ -15,8 +15,8 @@ import SwiftUI
 import WebKit
 
 enum IXLInjector {
-    /// IXL 入口；未登录时 content.js 会自行 location.replace('/signin')。
-    static let homeURL = URL(string: "https://www.ixl.com/")!
+    /// App 首页始终从学生 Dashboard 开始；未登录时由页面内按钮另开登录窗口。
+    static let homeURL = URL(string: "https://www.ixl.com/dashboard")!
 
     static func makeConfiguration() -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
@@ -74,6 +74,7 @@ enum IXLInjector {
         let webView = WKWebView(frame: .zero, configuration: makeConfiguration())
         webView.navigationDelegate = NavigationCoordinator.shared
         webView.uiDelegate = NavigationCoordinator.shared
+        NavigationCoordinator.shared.registerMainWebView(webView)
         webView.allowsBackForwardNavigationGestures = true
         webView.load(URLRequest(url: homeURL))
         return webView
@@ -118,9 +119,20 @@ enum IXLInjector {
     }
 }
 
-/// 处理 target="_blank" 等需要新窗口的导航：在当前 WebView 内打开，避免点击无反应。
+/// 处理 target="_blank" 等需要新窗口的导航：使用独立窗口展示，保留主 Dashboard。
 final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     static let shared = NavigationCoordinator()
+
+    private weak var mainWebView: WKWebView?
+#if os(iOS)
+    private var popupController: UIViewController?
+#elseif os(macOS)
+    private var popupWindow: NSWindow?
+#endif
+
+    func registerMainWebView(_ webView: WKWebView) {
+        mainWebView = webView
+    }
 
     func webView(
         _ webView: WKWebView,
@@ -128,10 +140,56 @@ final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        if let url = navigationAction.request.url {
-            webView.load(URLRequest(url: url))
-        }
-        return nil
+        let popup = WKWebView(frame: .zero, configuration: configuration)
+        popup.navigationDelegate = self
+        popup.uiDelegate = self
+
+#if os(iOS)
+        let controller = UIViewController()
+        popup.translatesAutoresizingMaskIntoConstraints = false
+        controller.view.addSubview(popup)
+        NSLayoutConstraint.activate([
+            popup.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor),
+            popup.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
+            popup.topAnchor.constraint(equalTo: controller.view.topAnchor),
+            popup.bottomAnchor.constraint(equalTo: controller.view.bottomAnchor),
+        ])
+        controller.modalPresentationStyle = .pageSheet
+        popupController = controller
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        let presenter = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController
+        presenter?.present(controller, animated: true)
+#elseif os(macOS)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 760, height: 720),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "登录 IXL"
+        window.contentView = popup
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        popupWindow = window
+#endif
+
+        return popup
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView !== mainWebView,
+              webView.url?.path.hasPrefix("/dashboard") == true else { return }
+
+        mainWebView?.load(URLRequest(url: IXLInjector.homeURL))
+#if os(iOS)
+        popupController?.dismiss(animated: true)
+        popupController = nil
+#elseif os(macOS)
+        popupWindow?.close()
+        popupWindow = nil
+#endif
     }
 }
 
