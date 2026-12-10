@@ -63,6 +63,7 @@ App Store 拒收带 alpha 的图标）。`python3 tools/make_app_icon.py` 一键
 - 未登录时隐藏页面中的其他可见元素，只显示居中的“登录 IXL”按钮。
 - 点击登录按钮使用 `window.open('/signin', '_blank')` 打开独立登录窗口；每次使用新的
   `_blank` 上下文，避免关闭登录窗口后第二次无法打开。
+- 登录页首次渲染 `Remember` 复选框时自动勾选一次；之后尊重用户手动取消，不会反复强制勾选。
 - 已登录时移除登录遮罩。App 的首页始终为 `https://www.ixl.com/dashboard`。
 
 ### 2. Dashboard 老师任务

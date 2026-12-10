@@ -55,6 +55,15 @@
     }
   };
 
+  // 登录页首次出现 Remember 复选框时默认勾选；之后尊重用户手动取消。
+  const enableRememberMeByDefault = () => {
+    if (!SIGNIN_RE.test(location.pathname)) return;
+    const remember = $('#remember-me');
+    if (!remember || remember.hasAttribute('data-ixl-cute-initialized')) return;
+    remember.setAttribute('data-ixl-cute-initialized', 'remember');
+    if (!remember.checked && !remember.disabled) remember.click();
+  };
+
   // ------------------------------------------------------------- 2. Dashboard 专注模式
   const focusDashboard = () => {
     if (!DASH_RE.test(location.pathname)) return;
@@ -398,6 +407,7 @@
 
   // ------------------------------------------------------------- 路由调度
   const route = () => {
+    enableRememberMeByDefault();
     enforceAuth();
     const practice = $('#practice-page-container');
     if (practice && !DASH_RE.test(location.pathname)) {
