@@ -11,7 +11,6 @@
   const ROOT_ATTR = 'data-ixl-cute';
   const LOGGED_OUT_ATTR = 'data-ixl-cute-logged-out';
   const LOGIN_ID = 'ixl-cute-login';
-  const REFRESH_ID = 'ixl-cute-refresh';
   const DASHBOARD_FAILURE_DELAY = 8000;
 
   const log = (...a) => { try { console.debug('[IXL糖果屋]', ...a); } catch (_) {} };
@@ -21,6 +20,7 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const visible = (el) => !!el && el.getClientRects().length > 0;
   let dashboardFailureStartedAt = null;
+  let reportedDashboardHealth = null;
 
   const isSignedIn = () => {
     // 登录后：用户菜单存在；未登录：导航上有 Sign in 按钮
@@ -94,12 +94,17 @@
     document.documentElement.setAttribute(ROOT_ATTR, 'dashboard');
   };
 
-  // Dashboard 偶发只渲染出空面板。连续异常 8 秒后提供用户可控的刷新入口。
+  const reportDashboardHealth = (state) => {
+    if (state === reportedDashboardHealth) return;
+    reportedDashboardHealth = state;
+    try { window.webkit?.messageHandlers?.dashboardHealth?.postMessage(state); } catch (_) {}
+  };
+
+  // Dashboard 偶发只渲染出空面板。连续异常 8 秒后通知原生界面显示刷新按钮。
   const checkDashboardHealth = () => {
-    const refresh = document.getElementById(REFRESH_ID);
     if (!DASH_RE.test(location.pathname) || !isSignedIn()) {
       dashboardFailureStartedAt = null;
-      refresh?.remove();
+      reportDashboardHealth('healthy');
       return;
     }
 
@@ -118,24 +123,14 @@
 
     if (healthy) {
       dashboardFailureStartedAt = null;
-      refresh?.remove();
+      reportDashboardHealth('healthy');
       return;
     }
 
     if (dashboardFailureStartedAt === null) dashboardFailureStartedAt = Date.now();
-    if (Date.now() - dashboardFailureStartedAt < DASHBOARD_FAILURE_DELAY || refresh) return;
-
-    const button = document.createElement('button');
-    button.id = REFRESH_ID;
-    button.type = 'button';
-    button.textContent = '刷新首页';
-    button.setAttribute('aria-label', '首页加载失败，点击刷新');
-    button.addEventListener('click', () => {
-      button.disabled = true;
-      button.textContent = '正在刷新…';
-      location.reload();
-    });
-    document.documentElement.appendChild(button);
+    if (Date.now() - dashboardFailureStartedAt >= DASHBOARD_FAILURE_DELAY) {
+      reportDashboardHealth('failed');
+    }
   };
 
   // ------------------------------------------------------------- 2b. Dashboard：插入老师布置日期

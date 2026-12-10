@@ -17,6 +17,11 @@ enum IXLInjector {
     static func makeConfiguration() -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
         let controller = WKUserContentController()
+        controller.add(
+            NavigationCoordinator.shared,
+            contentWorld: .defaultClient,
+            name: "dashboardHealth"
+        )
 
         // 1. CSS（document_start，隔离世界；样式对共享 DOM 立即生效）
         for cssPath in ["inject/content.css", "inject/extension.css"] {
@@ -101,18 +106,75 @@ enum IXLInjector {
 }
 
 /// 处理 target="_blank" 等需要新窗口的导航：使用独立窗口展示，保留主 Dashboard。
-final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+final class NavigationCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static let shared = NavigationCoordinator()
 
     private weak var mainWebView: WKWebView?
 #if os(iOS)
     private var popupController: UIViewController?
+    private var refreshButton: UIButton?
 #elseif os(macOS)
     private var popupWindow: NSWindow?
+    private var refreshButton: NSButton?
 #endif
 
     func registerMainWebView(_ webView: WKWebView) {
         mainWebView = webView
+        installRefreshButton(on: webView)
+    }
+
+    private func installRefreshButton(on webView: WKWebView) {
+#if os(iOS)
+        let button = UIButton(type: .system)
+        var configuration = UIButton.Configuration.filled()
+        configuration.title = "刷新首页"
+        configuration.buttonSize = .large
+        configuration.cornerStyle = .large
+        button.configuration = configuration
+        button.accessibilityLabel = "首页加载失败，点击刷新"
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isHidden = true
+        button.addTarget(self, action: #selector(refreshDashboard), for: .touchUpInside)
+        webView.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
+            button.centerYAnchor.constraint(equalTo: webView.centerYAnchor),
+        ])
+        refreshButton = button
+#elseif os(macOS)
+        let button = NSButton(title: "刷新首页", target: self, action: #selector(refreshDashboard))
+        button.bezelStyle = .rounded
+        button.controlSize = .large
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isHidden = true
+        webView.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
+            button.centerYAnchor.constraint(equalTo: webView.centerYAnchor),
+        ])
+        refreshButton = button
+#endif
+    }
+
+    @objc private func refreshDashboard() {
+        refreshButton?.isHidden = true
+        mainWebView?.reload()
+    }
+
+    private func setRefreshButtonVisible(_ visible: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            self?.refreshButton?.isHidden = !visible
+        }
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        guard message.name == "dashboardHealth",
+              message.webView === mainWebView,
+              let state = message.body as? String else { return }
+        setRefreshButtonVisible(state == "failed")
     }
 
     func webView(
