@@ -76,6 +76,9 @@ Dashboard 加载后，`focusDashboard()` 将页面限制为原生 `From your tea
   `/dashboard/student/api/suggestions?userId=<uid>` 获取 `suggestedDate`，按 skill ID
   匹配原生任务卡，在卡片中插入中文“布置于 YYYY年M月D日”标签。
 - IXL 重渲染任务卡后，App 会补上布置日期。
+- App 每秒检查一次 Dashboard：若老师任务面板缺失，或任务卡持续不可见且没有合法的
+  “暂无任务”提示，连续 8 秒后在页面中央显示原生风格“刷新首页”按钮。任务恢复后按钮
+  自动消失；点击按钮后会先进入禁用状态，再执行 `location.reload()`。
 
 ### 3. 独立任务窗口
 

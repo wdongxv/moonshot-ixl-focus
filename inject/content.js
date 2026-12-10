@@ -11,6 +11,8 @@
   const ROOT_ATTR = 'data-ixl-cute';
   const LOGGED_OUT_ATTR = 'data-ixl-cute-logged-out';
   const LOGIN_ID = 'ixl-cute-login';
+  const REFRESH_ID = 'ixl-cute-refresh';
+  const DASHBOARD_FAILURE_DELAY = 8000;
 
   const log = (...a) => { try { console.debug('[IXL糖果屋]', ...a); } catch (_) {} };
 
@@ -18,6 +20,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const visible = (el) => !!el && el.getClientRects().length > 0;
+  let dashboardFailureStartedAt = null;
 
   const isSignedIn = () => {
     // 登录后：用户菜单存在；未登录：导航上有 Sign in 按钮
@@ -89,6 +92,50 @@
     const teacherPanel = $('#skill-panels-SUGGESTIONS');
     if (teacherPanel) teacherPanel.classList.remove('inactive');
     document.documentElement.setAttribute(ROOT_ATTR, 'dashboard');
+  };
+
+  // Dashboard 偶发只渲染出空面板。连续异常 8 秒后提供用户可控的刷新入口。
+  const checkDashboardHealth = () => {
+    const refresh = document.getElementById(REFRESH_ID);
+    if (!DASH_RE.test(location.pathname) || !isSignedIn()) {
+      dashboardFailureStartedAt = null;
+      refresh?.remove();
+      return;
+    }
+
+    const panel = $('#skill-panels-SUGGESTIONS');
+    const cards = panel ? $$('.student-suggested-skills-entry', panel) : [];
+    const hasVisibleCard = cards.some((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+    const emptyState = panel && (
+      $('.empty-state, .no-suggestions, [data-cy*="empty"]', panel) ||
+      /no (skills|suggestions|assignments)|nothing to work on|all caught up|暂无|没有.*任务/i
+        .test(panel.textContent || '')
+    );
+    const healthy = !!panel && (hasVisibleCard || !!emptyState);
+
+    if (healthy) {
+      dashboardFailureStartedAt = null;
+      refresh?.remove();
+      return;
+    }
+
+    if (dashboardFailureStartedAt === null) dashboardFailureStartedAt = Date.now();
+    if (Date.now() - dashboardFailureStartedAt < DASHBOARD_FAILURE_DELAY || refresh) return;
+
+    const button = document.createElement('button');
+    button.id = REFRESH_ID;
+    button.type = 'button';
+    button.textContent = '刷新首页';
+    button.setAttribute('aria-label', '首页加载失败，点击刷新');
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      button.textContent = '正在刷新…';
+      location.reload();
+    });
+    document.documentElement.appendChild(button);
   };
 
   // ------------------------------------------------------------- 2b. Dashboard：插入老师布置日期
@@ -369,6 +416,7 @@
         document.documentElement.setAttribute(ROOT_ATTR, 'site');
       }
     }
+    checkDashboardHealth();
   };
 
   // document_start 时 body 可能还没好，等一等再调度，并用 observer 兼容 SPA
@@ -384,6 +432,7 @@
     route();
     const observer = new MutationObserver(route);
     observer.observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(checkDashboardHealth, 1000);
     // URL 变化兜底（IXL 多为整页跳转，成本极低）
     let lastUrl = location.href;
     setInterval(() => {

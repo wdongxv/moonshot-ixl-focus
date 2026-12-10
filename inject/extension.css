@@ -316,3 +316,29 @@ html[data-ixl-cute-logged-out] > :not(head):not(#ixl-cute-login) {
 #ixl-cute-login:hover {
   transform: translate(-50%, calc(-50% - 2px)) scale(1.03) !important;
 }
+
+#ixl-cute-refresh {
+  position: fixed !important;
+  inset: 50% auto auto 50% !important;
+  z-index: 2147483647 !important;
+  transform: translate(-50%, -50%) !important;
+  padding: 14px 30px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: #fff !important;
+  background: #007aff !important;
+  box-shadow: 0 10px 28px rgba(0, 122, 255, .3) !important;
+  font: 700 17px/1.2 system-ui, -apple-system, 'PingFang SC', sans-serif !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+#ixl-cute-refresh:active {
+  transform: translate(-50%, -50%) scale(.97) !important;
+  background: #0062cc !important;
+}
+
+#ixl-cute-refresh:disabled {
+  opacity: .65 !important;
+  cursor: default !important;
+}
